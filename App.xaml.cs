@@ -1,6 +1,9 @@
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using Wpf.Ui;
+using Wpf.Ui.Abstractions;
 using Wpf.Ui.Appearance;
 using AliceToolkit.Helpers;
 using AliceToolkit.Models;
@@ -38,6 +41,8 @@ public partial class App : Application
                 .AddSingleton<IAccountProfileService, AccountProfileService>()
                 .AddSingleton<IRegistryDiagnosticService, RegistryDiagnosticService>()
                 .AddSingleton<ILaunchSettingsService, LaunchSettingsService>()
+                .AddSingleton<INavigationViewPageProvider, NavigationPageProvider>()
+                .AddSingleton<INavigationService, NavigationService>()
                 .AddSingleton<ILauncherService, LauncherService>()
                 .AddSingleton<IModService, ModService>()
                 .AddSingleton<IGachaCacheReader, GachaCacheReader>()
@@ -49,12 +54,14 @@ public partial class App : Application
                 .AddSingleton<INoteApiClient, NoteApiClient>()
                 .AddSingleton<INoteNotifier, DesktopNoteNotifier>()
                 .AddSingleton<LaunchViewModel>()
+                .AddSingleton<DashboardViewModel>()
                 .AddSingleton<GachaViewModel>()
                 .AddSingleton<NoteViewModel>()
                 .AddSingleton<AccountViewModel>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
+                .AddTransient<DashboardPage>()
                 .AddTransient<LaunchPage>()
                 .AddTransient<GachaPage>()
                 .AddTransient<NotePage>()
@@ -63,8 +70,9 @@ public partial class App : Application
                 .BuildServiceProvider();
 
             var theme = services.GetRequiredService<MainWindowViewModel>().Config.Theme;
-            ApplicationThemeManager.Apply(
-                theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark);
+            var applicationTheme = theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
+            ApplicationThemeManager.Apply(applicationTheme);
+            ApplicationAccentColorManager.Apply((Color)Resources["ToolkitAccentColor"], applicationTheme, false, false);
 
             MainWindow = services.GetRequiredService<MainWindow>();
             MainWindow.Show();

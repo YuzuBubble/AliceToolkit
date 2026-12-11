@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyTitle>爱丽丝工具箱</AssemblyTitle>
     <Product>爱丽丝工具箱</Product>
+    <ApplicationIcon>Assets\AliceToolkit.ico</ApplicationIcon>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
@@ -15,5 +16,8 @@
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
   </ItemGroup>
 </Project>

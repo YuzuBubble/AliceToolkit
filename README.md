@@ -13,6 +13,12 @@ dotnet run --no-build
 
 `AliceToolkit.csproj` 中的 NuGet 版本是构建基线。升级依赖时填写实际版本号并重新验证构建和桌面启动。
 
+## 首页和外观
+
+首页提供启动快捷入口、本地调频档案摘要和当前便笺预览。调频摘要读取已保存的档案，便笺预览沿用本次运行中已加载的数据。侧栏上部是首页和日常工具，下部是账号管理与设置。主要页面使用随窗口宽度切换单双列的卡片。
+
+配色、侧栏宽度、页面留白和卡片圆角集中在 [Themes/Toolkit.xaml](Themes/Toolkit.xaml)。兔耳、花剑护手和红缎带取自爱丽丝的视觉主题。首页插画和应用图标为使用 ImageGen 生成的项目素材，生成提示词和文件用途见 [Assets/README.md](Assets/README.md)。 [爱丽丝官方角色资料](https://zenless.hoyoverse.com/m/zh-tw/character?id=156728)
+
 ## 本地配置
 
 应用从 `%LocalAppData%\ZZZToolkit\config.json` 读取设置。「保存设置」或「启动」会保存启动页的路径、模式和参数。正常关闭主窗口时保存窗口大小及最大化状态。主题默认值为 `dark`，也可设为 `light`。
@@ -83,7 +89,7 @@ dotnet run --no-build
 | --- | --- | --- |
 | [SpectrumQT/XXMI-Launcher](https://github.com/SpectrumQT/XXMI-Launcher) | [GPL-3.0](https://github.com/SpectrumQT/XXMI-Launcher/blob/main/LICENSE) | 第 1 步从独立进程调用用户自行安装的启动器，使用上游公开的 `--nogui --xxmi ZZMI` CLI |
 | [leotorrez/ZZMI-Package](https://github.com/leotorrez/ZZMI-Package) | [GPL-3.0](https://github.com/leotorrez/ZZMI-Package/blob/main/LICENSE) | 查阅公开默认配置，确认 Mods 的 `DISABLED` 排除规则及 `F10` 重载键；ZZMI 由 XXMI 管理 |
-| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考启动参数的呈现方式，以及按区服区分账号备注的交互 |
+| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考首页仪表盘、侧栏层级、启动命令区、设置卡片，以及按区服区分账号备注的交互。 [首页文档](https://snaphutaorp.org/zh/features/dashboard.html) · [启动器文档](https://snaphutaorp.org/zh/features/game-launcher.html) |
 | [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对调频接口与频段，以及[国服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs)、[国际服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs)的活动便笺路由和响应字段 |
 | [earthjasonlin/zzz-signal-search-export](https://github.com/earthjasonlin/zzz-signal-search-export) | [MIT](https://github.com/earthjasonlin/zzz-signal-search-export/blob/main/LICENSE) | 核对绝区零 WebView 缓存目录、分页参数及服务器时区 |
 | [UIGF-org/UIGF-org.github.io](https://github.com/UIGF-org/UIGF-org.github.io) | [MIT](https://github.com/UIGF-org/UIGF-org.github.io/blob/main/LICENSE) | 依据官方标准及 Schema 定义 `nap` 数据模型、导入校验和导出格式 |

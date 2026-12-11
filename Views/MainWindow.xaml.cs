@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using Wpf.Ui;
 using Wpf.Ui.Controls;
 using AliceToolkit.Helpers;
 using AliceToolkit.ViewModels;
@@ -14,7 +15,7 @@ public partial class MainWindow : FluentWindow
     private readonly MainWindowViewModel viewModel;
     private bool wasMaximized;
 
-    public MainWindow(MainWindowViewModel viewModel, IServiceProvider services)
+    public MainWindow(MainWindowViewModel viewModel, INavigationService navigation)
     {
         InitializeComponent();
         this.viewModel = viewModel;
@@ -25,7 +26,7 @@ public partial class MainWindow : FluentWindow
         wasMaximized = viewModel.Config.IsWindowMaximized;
         WindowState = wasMaximized ? WindowState.Maximized : WindowState.Normal;
 
-        Navigation.SetServiceProvider(services);
+        navigation.SetNavigationControl(Navigation);
         Loaded += OnLoaded;
     }
 
@@ -58,9 +59,9 @@ public partial class MainWindow : FluentWindow
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         Loaded -= OnLoaded;
-        if (!Navigation.Navigate(typeof(LaunchPage)))
+        if (!Navigation.Navigate(typeof(DashboardPage)))
         {
-            throw new InvalidOperationException("无法打开「启动与补丁」页面。");
+            throw new InvalidOperationException("无法打开首页。");
         }
     }
 }

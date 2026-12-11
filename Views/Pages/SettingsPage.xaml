@@ -3,20 +3,21 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
+      xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
       Title="设置"
       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="20,4,24,12"
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Style="{StaticResource StatusCopy}" Margin="28,4,28,12"
                    AutomationProperties.LiveSetting="Polite" />
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="20,16,24,20" MaxWidth="1000">
-                <TextBlock Text="设置" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
+        <ScrollViewer Style="{StaticResource PageScroller}">
+            <StackPanel Style="{StaticResource PageContent}">
+                <TextBlock Text="设置" Style="{StaticResource PageHeading}" />
 
-                <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
+                <Border Style="{StaticResource ContentCard}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}" />
-                            <TextBlock Text="启动设置" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="启动设置" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
                         </DockPanel>
 
                         <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" />
@@ -44,28 +45,30 @@
                         </ComboBox>
                         <ui:Button Content="保存启动设置" Appearance="Primary" Command="{Binding SaveSettingsCommand}" Margin="0,12,0,0" />
                     </StackPanel>
-                </ui:Card>
+                </Border>
 
-                <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
-                    <StackPanel>
-                        <TextBlock Text="本地运行日志" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <TextBlock Text="{Binding LogDirectory}" TextWrapping="Wrap" FontFamily="Consolas"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,10" />
-                        <ui:Button Content="打开日志目录" Command="{Binding OpenLogsCommand}" />
-                    </StackPanel>
-                </ui:Card>
+                <controls:CardGrid MinimumColumnWidth="300" Spacing="{StaticResource ColumnSpacing}">
+                    <Border Style="{StaticResource ColumnCard}">
+                        <StackPanel>
+                            <TextBlock Text="本地运行日志" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding LogDirectory}" TextWrapping="Wrap" FontFamily="Consolas"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,10" />
+                            <ui:Button Content="打开日志目录" Command="{Binding OpenLogsCommand}" />
+                        </StackPanel>
+                    </Border>
 
-                <ui:Card Padding="16" HorizontalContentAlignment="Stretch">
-                    <StackPanel>
-                        <TextBlock Text="配置文件" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <TextBlock Text="导出已保存的路径、默认模式和窗口参数。"
-                                   TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <WrapPanel Margin="0,10,0,0">
-                            <ui:Button Content="导出启动设置" Click="ExportSettings" Margin="0,0,8,6" />
-                            <ui:Button Content="重置启动设置" Click="ResetSettings" Margin="0,0,0,6" />
-                        </WrapPanel>
-                    </StackPanel>
-                </ui:Card>
+                    <Border Style="{StaticResource ColumnCard}">
+                        <StackPanel>
+                            <TextBlock Text="配置文件" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
+                            <TextBlock Text="导出已保存的路径、默认模式和窗口参数。"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <ui:Button Content="导出启动设置" Click="ExportSettings" Margin="0,0,8,6" />
+                                <ui:Button Content="重置启动设置" Click="ResetSettings" Margin="0,0,0,6" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </controls:CardGrid>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

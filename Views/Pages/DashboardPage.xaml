@@ -1,0 +1,101 @@
+<Page x:Class="AliceToolkit.Views.Pages.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
+      xmlns:pages="clr-namespace:AliceToolkit.Views.Pages"
+      xmlns:models="clr-namespace:AliceToolkit.Models"
+      Title="首页"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+      Loaded="OnLoaded">
+    <ScrollViewer Style="{StaticResource PageScroller}">
+        <StackPanel Style="{StaticResource PageContent}">
+            <TextBlock Text="首页" Style="{StaticResource PageHeading}" />
+
+            <Border MinHeight="243" Margin="0,0,0,18" Background="{StaticResource HeroBackgroundBrush}"
+                    CornerRadius="{StaticResource HeroRadius}">
+                <Grid>
+                    <Border CornerRadius="{StaticResource HeroRadius}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="/AliceToolkit;component/Assets/AliceBanner.png" Stretch="UniformToFill" AlignmentX="Right" />
+                        </Border.Background>
+                    </Border>
+                    <Border Background="{StaticResource HeroShadeBrush}" CornerRadius="{StaticResource HeroRadius}" />
+
+                    <Grid Margin="26,24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="绝区零" FontSize="38" FontWeight="SemiBold"
+                                       Foreground="{StaticResource HeroTextBrush}" />
+                            <TextBlock Foreground="{StaticResource HeroSubtitleBrush}" FontSize="13" Margin="0,5,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="纯净官方启动" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Launch.Mode}" Value="{x:Static models:GameLaunchMode.Xxmi}">
+                                                <Setter Property="Text" Value="XXMI 启动" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <WrapPanel Margin="0,18,0,0">
+                                <ui:Button Content="启动游戏" Icon="{ui:SymbolIcon Play24}" Appearance="Primary"
+                                           Margin="0,0,8,6" Command="{Binding Launch.StartGameCommand}" />
+                                <ui:Button Content="启动设置" Icon="{ui:SymbolIcon Settings24}"
+                                           Margin="0,0,0,6" Command="{Binding OpenPageCommand}"
+                                           CommandParameter="{x:Type pages:LaunchPage}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Launch.LaunchStatus}" Style="{StaticResource StatusCopy}"
+                                       Foreground="{StaticResource HeroSubtitleBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <controls:CardGrid MinimumColumnWidth="285" Spacing="{StaticResource ColumnSpacing}">
+                <Border Style="{StaticResource ColumnCard}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="查看"
+                                       Command="{Binding OpenPageCommand}" CommandParameter="{x:Type pages:GachaPage}"
+                                       AutomationProperties.Name="查看调频记录" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource IconBackgroundBrush}"
+                                        Margin="0,0,9,0">
+                                    <ui:SymbolIcon Symbol="History24" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="调频记录" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding GachaHeadline}" FontSize="25" FontWeight="SemiBold" Margin="0,15,0,4" />
+                        <TextBlock Text="{Binding GachaDetail}" Style="{StaticResource SecondaryCopy}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource ColumnCard}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="查看"
+                                       Command="{Binding OpenPageCommand}" CommandParameter="{x:Type pages:NotePage}"
+                                       AutomationProperties.Name="查看实时便笺" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource IconBackgroundBrush}"
+                                        Margin="0,0,9,0">
+                                    <ui:SymbolIcon Symbol="Note24" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="实时便笺" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding Notes.EnergyDisplay}" FontSize="25" FontWeight="SemiBold" Margin="0,15,0,4"
+                                   AutomationProperties.Name="当前电量" />
+                        <TextBlock Text="{Binding Notes.DataSource}" Style="{StaticResource SecondaryCopy}" />
+                    </StackPanel>
+                </Border>
+            </controls:CardGrid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

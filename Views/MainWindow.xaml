@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:pages="clr-namespace:AliceToolkit.Views.Pages"
                  Title="爱丽丝工具箱"
+                 Icon="/AliceToolkit;component/Assets/AliceMark.png"
                  MinWidth="720"
                  MinHeight="480"
                  WindowStartupLocation="CenterScreen">
@@ -13,24 +14,33 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <ui:TitleBar Height="40" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="/AliceToolkit;component/Assets/AliceMark.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
         <ui:NavigationView x:Name="Navigation"
                            Grid.Row="1"
                            IsPaneToggleVisible="False"
-                           OpenPaneLength="220"
+                           IsBackButtonVisible="Collapsed"
+                           OpenPaneLength="{StaticResource NavigationPaneWidth}"
                            PaneDisplayMode="Left">
             <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="首页" Icon="{ui:SymbolIcon Home24}"
+                                       TargetPageType="{x:Type pages:DashboardPage}" />
                 <ui:NavigationViewItem Content="启动与补丁" Icon="{ui:SymbolIcon Play24}"
                                        TargetPageType="{x:Type pages:LaunchPage}" />
                 <ui:NavigationViewItem Content="调频记录" Icon="{ui:SymbolIcon History24}"
                                        TargetPageType="{x:Type pages:GachaPage}" />
                 <ui:NavigationViewItem Content="实时便笺" Icon="{ui:SymbolIcon Note24}"
                                        TargetPageType="{x:Type pages:NotePage}" />
+            </ui:NavigationView.MenuItems>
+            <ui:NavigationView.FooterMenuItems>
                 <ui:NavigationViewItem Content="账号管理" Icon="{ui:SymbolIcon Person24}"
                                        TargetPageType="{x:Type pages:AccountPage}" />
                 <ui:NavigationViewItem Content="设置" Icon="{ui:SymbolIcon Settings24}"
                                        TargetPageType="{x:Type pages:SettingsPage}" />
-            </ui:NavigationView.MenuItems>
+            </ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
     </Grid>
 </ui:FluentWindow>

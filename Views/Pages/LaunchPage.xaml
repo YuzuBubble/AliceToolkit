@@ -3,98 +3,94 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
+      xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
       Title="启动与补丁"
       Foreground="{DynamicResource TextFillColorPrimaryBrush}"
       Loaded="OnLoaded">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="20,16,24,20" MaxWidth="1000">
-            <TextBlock Text="启动与补丁" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}" />
-                        <TextBlock VerticalAlignment="Center" Text="路径" FontSize="18" FontWeight="SemiBold" />
-                    </DockPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="106" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" VerticalAlignment="Center" />
-                        <ui:TextBox x:Name="GamePath" Grid.Column="1" Margin="0,4,8,4"
-                                    PlaceholderText="ZenlessZoneZero.exe"
-                                    Text="{Binding GameExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
-                        <ui:Button Grid.Column="2" Margin="0,4" Content="浏览…" Click="BrowseGame" />
-
-                        <Label Grid.Row="1" Content="XXMI 启动器" Target="{Binding ElementName=XxmiPath}" VerticalAlignment="Center" />
-                        <ui:TextBox x:Name="XxmiPath" Grid.Row="1" Grid.Column="1" Margin="0,4,8,4"
-                                    PlaceholderText="XXMI Launcher.exe"
-                                    Text="{Binding XxmiLauncherPath, UpdateSourceTrigger=PropertyChanged}" />
-                        <ui:Button Grid.Row="1" Grid.Column="2" Margin="0,4" Content="浏览…" Click="BrowseXxmi" />
-
-                        <Label Grid.Row="2" Content="ZZMI Mods" Target="{Binding ElementName=ModsPath}" VerticalAlignment="Center" />
-                        <ui:TextBox x:Name="ModsPath" Grid.Row="2" Grid.Column="1" Margin="0,4,8,4"
-                                    PlaceholderText="例如 XXMI Launcher\ZZMI\Mods"
-                                    Text="{Binding ModsDirectory, UpdateSourceTrigger=PropertyChanged}" />
-                        <ui:Button Grid.Row="2" Grid.Column="2" Margin="0,4" Content="浏览…" Click="BrowseMods" />
-                    </Grid>
+    <ScrollViewer Style="{StaticResource PageScroller}">
+        <StackPanel Style="{StaticResource PageContent}">
+            <DockPanel Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <ui:Button Content="保存设置" Command="{Binding SaveSettingsCommand}" Margin="0,0,8,0" />
+                    <ui:Button Content="启动" Icon="{ui:SymbolIcon Play24}" Appearance="Primary" Command="{Binding StartGameCommand}" />
                 </StackPanel>
-            </ui:Card>
+                <TextBlock Text="启动与补丁" Style="{StaticResource PageHeading}" Margin="0" />
+            </DockPanel>
 
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
-                <StackPanel>
-                    <TextBlock Text="启动设置" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <Label Content="启动模式" Target="{Binding ElementName=LaunchMode}" />
-                    <ComboBox x:Name="LaunchMode" HorizontalAlignment="Stretch" SelectedValuePath="Tag" SelectedValue="{Binding Mode}">
-                        <ComboBoxItem Content="纯净官方启动" Tag="{x:Static models:GameLaunchMode.Official}" />
-                        <ComboBoxItem Content="XXMI 静默注入启动" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
-                    </ComboBox>
-                    <TextBlock Text="XXMI 使用其 ZZMI 设置中的游戏路径。转发游戏参数需 v2.4.6 或更新版本，并选择 Direct。"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,8" />
-
-                    <WrapPanel Margin="0,0,0,8">
-                        <CheckBox Content="无边框窗口" Margin="0,6,18,6" IsChecked="{Binding PopupWindow}" />
-                        <CheckBox Content="自定义分辨率" Margin="0,6,10,6" IsChecked="{Binding UseCustomResolution}" />
-                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding UseCustomResolution}">
-                            <ui:TextBox Width="64" Text="{Binding ScreenWidth, UpdateSourceTrigger=PropertyChanged}"
-                                        AutomationProperties.Name="屏幕宽度" />
-                            <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" />
-                            <ui:TextBox Width="64" Text="{Binding ScreenHeight, UpdateSourceTrigger=PropertyChanged}"
-                                        AutomationProperties.Name="屏幕高度" />
-                        </StackPanel>
-                    </WrapPanel>
-
-                    <Label Content="额外参数" Target="{Binding ElementName=ExtraArguments}" />
-                    <ui:TextBox x:Name="ExtraArguments" PlaceholderText="包含空格的值请用双引号括起"
-                                Text="{Binding ExtraArguments, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <Label Content="命令行预览" Target="{Binding ElementName=Preview}" Margin="0,8,0,0" />
-                    <ui:TextBox x:Name="Preview" FontFamily="Consolas" IsReadOnly="True"
-                                Text="{Binding CommandPreview, Mode=OneWay}"
-                                TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="100" />
-                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <ui:Button Content="启动" Appearance="Primary" Command="{Binding StartGameCommand}" />
-                        <ui:Button Content="保存设置" Margin="8,0,0,0" Command="{Binding SaveSettingsCommand}" />
+            <controls:CardGrid MinimumColumnWidth="295" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,12">
+                <Border Style="{StaticResource ColumnCard}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}" />
+                            <TextBlock VerticalAlignment="Center" Text="游戏路径" Style="{StaticResource SectionHeading}" />
+                        </DockPanel>
+                        <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" />
+                        <DockPanel Margin="0,0,0,9">
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseGame" />
+                            <ui:TextBox x:Name="GamePath"
+                                        PlaceholderText="ZenlessZoneZero.exe"
+                                        Text="{Binding GameExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="XXMI 启动器" Target="{Binding ElementName=XxmiPath}" />
+                        <DockPanel Margin="0,0,0,9">
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseXxmi" />
+                            <ui:TextBox x:Name="XxmiPath"
+                                        PlaceholderText="XXMI Launcher.exe"
+                                        Text="{Binding XxmiLauncherPath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="ZZMI Mods" Target="{Binding ElementName=ModsPath}" />
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseMods" />
+                            <ui:TextBox x:Name="ModsPath"
+                                        PlaceholderText="例如 XXMI Launcher\ZZMI\Mods"
+                                        Text="{Binding ModsDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="命令行预览" Target="{Binding ElementName=Preview}" Margin="0,9,0,0" />
+                        <ui:TextBox x:Name="Preview" FontFamily="Consolas" IsReadOnly="True"
+                                    Text="{Binding CommandPreview, Mode=OneWay}"
+                                    TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="100" />
                     </StackPanel>
-                    <TextBlock Text="{Binding LaunchStatus}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               AutomationProperties.LiveSetting="Polite" />
-                </StackPanel>
-            </ui:Card>
+                </Border>
 
-            <ui:Card Padding="16" HorizontalContentAlignment="Stretch">
+                <Border Style="{StaticResource ColumnCard}">
+                    <StackPanel>
+                        <TextBlock Text="启动参数" Style="{StaticResource SectionHeading}" Margin="0,0,0,10" />
+                        <Label Content="启动模式" Target="{Binding ElementName=LaunchMode}" />
+                        <ComboBox x:Name="LaunchMode" HorizontalAlignment="Stretch" SelectedValuePath="Tag" SelectedValue="{Binding Mode}">
+                            <ComboBoxItem Content="纯净官方启动" Tag="{x:Static models:GameLaunchMode.Official}" />
+                            <ComboBoxItem Content="XXMI 静默注入启动" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
+                        </ComboBox>
+                        <TextBlock Text="XXMI 使用其 ZZMI 设置中的游戏路径。转发游戏参数需 v2.4.6 或更新版本，并选择 Direct。"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,8" />
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <CheckBox Content="无边框窗口" Margin="0,6,18,6" IsChecked="{Binding PopupWindow}" />
+                            <CheckBox Content="自定义分辨率" Margin="0,6,10,6" IsChecked="{Binding UseCustomResolution}" />
+                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding UseCustomResolution}">
+                                <ui:TextBox Width="64" Text="{Binding ScreenWidth, UpdateSourceTrigger=PropertyChanged}"
+                                            AutomationProperties.Name="屏幕宽度" />
+                                <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" />
+                                <ui:TextBox Width="64" Text="{Binding ScreenHeight, UpdateSourceTrigger=PropertyChanged}"
+                                            AutomationProperties.Name="屏幕高度" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <Label Content="额外参数" Target="{Binding ElementName=ExtraArguments}" />
+                        <ui:TextBox x:Name="ExtraArguments" PlaceholderText="包含空格的值请用双引号括起"
+                                    Text="{Binding ExtraArguments, UpdateSourceTrigger=PropertyChanged}" />
+
+                    </StackPanel>
+                </Border>
+            </controls:CardGrid>
+            <TextBlock Text="{Binding LaunchStatus}" Style="{StaticResource StatusCopy}" Margin="2,0,0,12"
+                       AutomationProperties.LiveSetting="Polite" />
+
+            <Border Style="{StaticResource ContentCard}" Margin="0">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,8">
                         <ui:Button DockPanel.Dock="Right" Content="扫描 Mods" Command="{Binding ReloadModsCommand}"
                                    IsEnabled="{Binding CanModifyMods}" />
-                        <TextBlock Text="ZZMI 补丁" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="ZZMI 补丁" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
                     </DockPanel>
                     <TextBlock Text="开关按 INI 文件生效。游戏运行中切换后，回到游戏按 F10 重载（ZZMI 默认键位）。"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -110,14 +106,8 @@
                     </DockPanel>
 
                     <ListView ItemsSource="{Binding VisibleMods}" Height="238" IsEnabled="{Binding CanModifyMods}"
-                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              VirtualizingPanel.IsVirtualizing="True"
-                              VirtualizingPanel.VirtualizationMode="Recycling">
-                        <ListView.ItemContainerStyle>
-                            <Style TargetType="ListViewItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            </Style>
-                        </ListView.ItemContainerStyle>
+                              Style="{StaticResource RecordList}" ItemContainerStyle="{StaticResource RecordListItem}"
+                              VirtualizingPanel.IsVirtualizing="True">
                         <ListView.ItemTemplate>
                             <DataTemplate DataType="{x:Type models:ModIni}">
                                 <Grid Margin="0,3">
@@ -144,7 +134,7 @@
                     <TextBlock Text="{Binding ModsStatus}" TextWrapping="Wrap" Margin="0,8,0,0"
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
-            </ui:Card>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>

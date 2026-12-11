@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
+      xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
       Title="实时便笺"
       Foreground="{DynamicResource TextFillColorPrimaryBrush}"
       Loaded="OnLoaded">
@@ -15,76 +16,81 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
     </Page.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="1000" Margin="20,16,24,20">
-            <TextBlock Text="实时便笺" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
+    <ScrollViewer Style="{StaticResource PageScroller}">
+        <StackPanel Style="{StaticResource PageContent}">
+            <TextBlock Text="实时便笺" Style="{StaticResource PageHeading}" />
 
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="当前电量" Style="{StaticResource SecondaryText}" />
-                            <TextBlock Text="{Binding EnergyDisplay}" FontSize="28" FontWeight="SemiBold" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
-                            <TextBlock Text="距离回满" Style="{StaticResource SecondaryText}" />
-                            <TextBlock Text="{Binding Countdown}" FontSize="26" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock Text="{Binding DataSource}" Style="{StaticResource SecondaryText}" Margin="0,0,0,10" />
-                    <WrapPanel>
-                        <ui:Button Content="刷新便笺" Appearance="Primary"
-                                   IsEnabled="{Binding CanRefresh}" Command="{Binding RefreshCommand}" Margin="0,0,8,6" />
-                        <ui:Button Content="加载 Mock 测试数据"
-                                   IsEnabled="{Binding CanEdit}" Command="{Binding LoadMockCommand}" Margin="0,0,8,6" />
-                        <ui:Button Content="取消刷新" Command="{Binding RefreshCancelCommand}" Margin="0,0,0,6" />
-                    </WrapPanel>
-                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock Text="{Binding ApiDetails}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               AutomationProperties.Name="服务器原始返回">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ApiDetails}" Value="">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
-            </ui:Card>
-
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
-                <UniformGrid Columns="2">
-                    <StackPanel Margin="0,0,10,10">
-                        <TextBlock Text="今日刮刮卡" Style="{StaticResource SecondaryText}" />
-                        <TextBlock Text="{Binding ScratchCard}" FontSize="16" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <StackPanel Margin="0,0,0,10">
-                        <TextBlock Text="录像店经营" Style="{StaticResource SecondaryText}" />
-                        <TextBlock Text="{Binding VideoStore}" FontSize="16" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <StackPanel Margin="0,0,10,0">
-                        <TextBlock Text="每日活跃度" Style="{StaticResource SecondaryText}" />
-                        <TextBlock Text="{Binding DailyActivity}" FontSize="16" />
-                    </StackPanel>
+            <controls:CardGrid MinimumColumnWidth="320" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,12">
+                <Border Style="{StaticResource ColumnCard}">
                     <StackPanel>
-                        <TextBlock Text="本周赏金委托" Style="{StaticResource SecondaryText}" />
-                        <TextBlock Text="{Binding BountyCommission}" FontSize="16" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="当前电量" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding EnergyDisplay}" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <TextBlock Text="距离回满" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding Countdown}" FontSize="26" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding DataSource}" Style="{StaticResource SecondaryText}" Margin="0,0,0,10" />
+                        <WrapPanel>
+                            <ui:Button Content="刷新便笺" Appearance="Primary"
+                                       IsEnabled="{Binding CanRefresh}" Command="{Binding RefreshCommand}" Margin="0,0,8,6" />
+                            <ui:Button Content="加载 Mock 测试数据"
+                                       IsEnabled="{Binding CanEdit}" Command="{Binding LoadMockCommand}" Margin="0,0,8,6" />
+                            <ui:Button Content="取消刷新" Command="{Binding RefreshCancelCommand}" Margin="0,0,0,6" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="{Binding ApiDetails}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   AutomationProperties.Name="服务器原始返回">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ApiDetails}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
-                </UniformGrid>
-            </ui:Card>
+                </Border>
 
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch"
+                <Border Style="{StaticResource ColumnCard}">
+                    <StackPanel>
+                        <TextBlock Text="日常进度" Style="{StaticResource SectionHeading}" Margin="0,0,0,14" />
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,10,10">
+                                <TextBlock Text="今日刮刮卡" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding ScratchCard}" FontSize="16" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="录像店经营" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding VideoStore}" FontSize="16" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="每日活跃度" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding DailyActivity}" FontSize="16" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="本周赏金委托" Style="{StaticResource SecondaryText}" />
+                                <TextBlock Text="{Binding BountyCommission}" FontSize="16" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </controls:CardGrid>
+
+            <Border Style="{StaticResource ContentCard}"
                      IsEnabled="{Binding CanEdit}">
                 <StackPanel>
-                    <TextBlock Text="电量提醒" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock Text="电量提醒" Style="{StaticResource SectionHeading}" Margin="0,0,0,10" />
                     <WrapPanel VerticalAlignment="Center">
                         <CheckBox Content="达到电量阈值时弹窗" IsChecked="{Binding RemindersEnabled}"
                                   VerticalAlignment="Center" Margin="0,0,12,6" />
@@ -95,12 +101,12 @@
                     <TextBlock Text="工具箱运行时根据最近一次读取的数据推算电量。游戏内消耗后，可刷新便笺校正。"
                                Style="{StaticResource SecondaryText}" />
                 </StackPanel>
-            </ui:Card>
+            </Border>
 
-            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch"
+            <Border Style="{StaticResource ContentCard}"
                      IsEnabled="{Binding CanEdit}">
                 <StackPanel>
-                    <TextBlock Text="便笺账号" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock Text="便笺账号" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
                     <DockPanel>
                         <ui:Button DockPanel.Dock="Right" Content="新增账号" Margin="8,0,0,0"
                                    Command="{Binding NewAccountCommand}" Click="ClearCookieInput" />
@@ -131,8 +137,7 @@
                     <Label Content="UID" Target="{Binding ElementName=UidInput}" Style="{StaticResource FieldLabel}" />
                     <ui:TextBox x:Name="UidInput" Text="{Binding Uid, UpdateSourceTrigger=PropertyChanged}" />
                     <Label Content="粘贴该站点的 Cookie" Target="{Binding ElementName=CookieInput}" Style="{StaticResource FieldLabel}" />
-                    <PasswordBox x:Name="CookieInput" MinHeight="32" VerticalContentAlignment="Center"
-                                 Padding="8,3" AutomationProperties.Name="便笺 Cookie" />
+                    <PasswordBox x:Name="CookieInput" Style="{StaticResource SecretInput}" AutomationProperties.Name="便笺 Cookie" />
                     <TextBlock Text="编辑同站点的已绑定账号时，Cookie 留空会继续使用之前加密保存的值。"
                                Style="{StaticResource SecondaryText}" Margin="0,6,0,0" />
                     <WrapPanel Margin="0,10,0,0">
@@ -140,9 +145,9 @@
                         <ui:Button Content="移除所选账号" Click="RemoveAccount" IsEnabled="{Binding HasSelection}" />
                     </WrapPanel>
                 </StackPanel>
-            </ui:Card>
+            </Border>
 
-            <ui:Card Padding="16" HorizontalContentAlignment="Stretch" IsEnabled="{Binding CanEdit}">
+            <Border Style="{StaticResource ContentCard}" Margin="0" IsEnabled="{Binding CanEdit}">
                 <Expander Header="高级接口参数">
                     <StackPanel Margin="0,8,0,0">
                         <TextBlock Text="按区服保存。请填写与对应接口匹配的当前参数。Mock 测试无需这些参数。"
@@ -177,7 +182,7 @@
                         <ui:Button Content="保存高级参数" Margin="0,10,0,0" Command="{Binding SaveAdvancedCommand}" />
                     </StackPanel>
                 </Expander>
-            </ui:Card>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>
