@@ -17,7 +17,7 @@ dotnet run --no-build
 
 首页提供启动快捷入口、本地调频档案摘要和当前便笺预览。调频摘要读取已保存的档案，便笺预览沿用本次运行中已加载的数据。侧栏上部是首页和日常工具，下部是账号管理与设置。主要页面使用随窗口宽度切换单双列的卡片。
 
-配色、侧栏宽度、页面留白和卡片圆角集中在 [Themes/Toolkit.xaml](Themes/Toolkit.xaml)。兔耳、花剑护手和红缎带取自爱丽丝的视觉主题。首页插画和应用图标为使用 ImageGen 生成的项目素材，生成提示词和文件用途见 [Assets/README.md](Assets/README.md)。 [爱丽丝官方角色资料](https://zenless.hoyoverse.com/m/zh-tw/character?id=156728)
+配色、侧栏宽度、页面留白和卡片圆角集中在 [Themes/Toolkit.xaml](Themes/Toolkit.xaml)。首页横幅采用兔耳徽记、花剑护手和红缎带，应用图标采用爱丽丝的头像。两幅素材均使用 ImageGen 生成，提示词和文件用途见 [Assets/README.md](Assets/README.md)。 [爱丽丝官方角色资料](https://zenless.hoyoverse.com/m/zh-tw/character?id=156728)
 
 ## 本地配置
 
