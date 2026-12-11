@@ -10,7 +10,11 @@ public sealed class ConfigService : IConfigService
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter<AppTheme>(JsonNamingPolicy.CamelCase, false) }
+        Converters =
+        {
+            new JsonStringEnumConverter<AppTheme>(JsonNamingPolicy.CamelCase, false),
+            new JsonStringEnumConverter<GameLaunchMode>(JsonNamingPolicy.CamelCase, false)
+        }
     };
 
     private readonly string configDirectory = Path.Combine(

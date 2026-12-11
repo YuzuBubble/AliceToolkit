@@ -2,10 +2,6 @@ using System.Windows.Controls;
 
 namespace AliceToolkit.Views.Pages;
 
-public sealed class LaunchPage : Page
-{
-}
-
 public sealed class GachaPage : Page
 {
 }

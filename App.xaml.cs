@@ -29,6 +29,9 @@ public partial class App : Application
             base.OnStartup(e);
             services = new ServiceCollection()
                 .AddSingleton<IConfigService, ConfigService>()
+                .AddSingleton<ILauncherService, LauncherService>()
+                .AddSingleton<IModService, ModService>()
+                .AddSingleton<LaunchViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .AddTransient<LaunchPage>()
