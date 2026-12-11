@@ -1,0 +1,86 @@
+<Page x:Class="AliceToolkit.Views.Pages.GachaPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="调频记录"
+      Loaded="OnLoaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,16,24,20" MaxWidth="1000">
+            <TextBlock Text="调频记录" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
+                <StackPanel>
+                    <WrapPanel>
+                        <ui:Button Content="从游戏缓存同步" Appearance="Primary"
+                                   IsEnabled="{Binding CanOperate}" Command="{Binding SyncCommand}" />
+                        <ui:Button Content="取消同步" Margin="8,0,0,0"
+                                   Command="{Binding SyncCancelCommand}" />
+                    </WrapPanel>
+                    <Label Content="手动粘贴调频记录 URL" Target="{Binding ElementName=ManualUrl}" Margin="0,8,0,0" />
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="同步链接" Margin="8,0,0,0"
+                                   Click="SyncPastedUrl" IsEnabled="{Binding CanOperate}" />
+                        <PasswordBox x:Name="ManualUrl" VerticalContentAlignment="Center"
+                                     IsEnabled="{Binding CanOperate}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
+                <StackPanel>
+                    <WrapPanel VerticalAlignment="Center" Margin="0,0,0,12">
+                        <Label Content="UID" Target="{Binding ElementName=UidPicker}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="UidPicker" Width="146" Margin="4,0,8,0"
+                                  ItemsSource="{Binding Uids}" SelectedItem="{Binding SelectedUid}"
+                                  IsEnabled="{Binding CanOperate}" />
+                        <ui:Button Content="导入 UIGF" Margin="0,0,8,0" Click="ImportUigf"
+                                   IsEnabled="{Binding CanOperate}" />
+                        <ui:Button Content="导出当前 UID" Click="ExportUigf"
+                                   IsEnabled="{Binding CanExport}" />
+                    </WrapPanel>
+
+                    <TextBlock Text="频段统计" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding Summaries}" SelectedItem="{Binding SelectedPool}"
+                              SelectionMode="Single" SelectionUnit="FullRow" IsReadOnly="True"
+                              AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                              RowHeight="33" Height="164" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              AutomationProperties.Name="频段统计">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="频段" Binding="{Binding Pool.Name}" Width="*" />
+                            <DataGridTextColumn Header="总抽数" Binding="{Binding TotalPulls}" Width="70" />
+                            <DataGridTextColumn Header="已垫" Binding="{Binding PityDisplay}" Width="62" />
+                            <DataGridTextColumn Header="已知 S" Binding="{Binding KnownSCount}" Width="70" />
+                            <DataGridTextColumn Header="平均 S 间隔" Binding="{Binding AverageDisplay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Text="选择频段查看出货记录。≥ 表示记录只支持估算下限，平均值仅计两个已确认 S 级间的完整区间。" />
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Padding="16" HorizontalContentAlignment="Stretch">
+                <StackPanel>
+                    <TextBlock Text="S 级出货记录" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <TextBlock Text="{Binding SelectedPool.Pool.Name, FallbackValue=请选择频段}" Margin="0,0,12,0" />
+                        <TextBlock Text="{Binding SelectedPool.UnknownRanks, StringFormat=未知稀有度 {0} 条, FallbackValue=''}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </WrapPanel>
+                    <DataGrid ItemsSource="{Binding SelectedPool.Sightings}" Height="232"
+                              AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                              HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              AutomationProperties.Name="历史 S 级出货记录">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="出货时间" Binding="{Binding Time}" Width="145" />
+                            <DataGridTextColumn Header="物品" Binding="{Binding ItemName}" Width="*" />
+                            <DataGridTextColumn Header="出货抽数" Binding="{Binding PullsDisplay}" Width="82" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

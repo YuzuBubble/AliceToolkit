@@ -5,6 +5,7 @@ using Wpf.Ui.Appearance;
 using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 using AliceToolkit.Services;
+using AliceToolkit.Services.Gacha;
 using AliceToolkit.ViewModels;
 using AliceToolkit.Views;
 using AliceToolkit.Views.Pages;
@@ -31,7 +32,12 @@ public partial class App : Application
                 .AddSingleton<IConfigService, ConfigService>()
                 .AddSingleton<ILauncherService, LauncherService>()
                 .AddSingleton<IModService, ModService>()
+                .AddSingleton<IGachaCacheReader, GachaCacheReader>()
+                .AddSingleton<IGachaApiClient, GachaApiClient>()
+                .AddSingleton<IGachaHistoryStore, GachaHistoryStore>()
+                .AddSingleton<IUigfService, UigfService>()
                 .AddSingleton<LaunchViewModel>()
+                .AddSingleton<GachaViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .AddTransient<LaunchPage>()
