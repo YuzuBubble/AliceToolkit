@@ -4,6 +4,7 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
       Title="启动与补丁"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
       Loaded="OnLoaded">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="20,16,24,20" MaxWidth="1000">

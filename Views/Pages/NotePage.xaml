@@ -4,6 +4,7 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
       Title="实时便笺"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
       Loaded="OnLoaded">
     <Page.Resources>
         <Style x:Key="FieldLabel" TargetType="Label">

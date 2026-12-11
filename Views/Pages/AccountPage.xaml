@@ -4,6 +4,7 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
       Title="账号管理"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
       Loaded="OnLoaded">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="20,16,24,20" MaxWidth="1000">
@@ -63,10 +64,13 @@
                     <TextBlock Text="{Binding DiagnosticStatus}" TextWrapping="Wrap" Margin="0,6,0,8"
                                AutomationProperties.LiveSetting="Polite" />
                     <ListView ItemsSource="{Binding RegistryEntries}" Height="210"
+                              Background="{DynamicResource ControlFillColorDefaultBrush}"
+                              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                               ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="注册表键名列表">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                             </Style>
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
