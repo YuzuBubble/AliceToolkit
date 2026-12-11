@@ -1,0 +1,19 @@
+namespace ZZZToolkit.Models;
+
+public enum AppTheme
+{
+    Dark,
+    Light
+}
+
+public sealed record AppConfig
+{
+    public string GameExecutablePath { get; init; } = string.Empty;
+    public string XxmiLauncherPath { get; init; } = string.Empty;
+    public string[] GameLaunchArguments { get; init; } = [];
+    public string[] XxmiLaunchArguments { get; init; } = [];
+    public AppTheme Theme { get; init; } = AppTheme.Dark;
+    public double WindowWidth { get; init; } = 1100;
+    public double WindowHeight { get; init; } = 720;
+    public bool IsWindowMaximized { get; init; }
+}

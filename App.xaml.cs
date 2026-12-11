@@ -1,0 +1,84 @@
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Wpf.Ui.Appearance;
+using ZZZToolkit.Helpers;
+using ZZZToolkit.Models;
+using ZZZToolkit.Services;
+using ZZZToolkit.ViewModels;
+using ZZZToolkit.Views;
+using ZZZToolkit.Views.Pages;
+
+namespace ZZZToolkit;
+
+public partial class App : Application
+{
+    private ServiceProvider? services;
+
+    public App()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+    }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        try
+        {
+            base.OnStartup(e);
+            services = new ServiceCollection()
+                .AddSingleton<IConfigService, ConfigService>()
+                .AddSingleton<MainWindowViewModel>()
+                .AddSingleton<MainWindow>()
+                .AddTransient<LaunchPage>()
+                .AddTransient<GachaPage>()
+                .AddTransient<NotePage>()
+                .AddTransient<AccountPage>()
+                .AddTransient<SettingsPage>()
+                .BuildServiceProvider();
+
+            var theme = services.GetRequiredService<MainWindowViewModel>().Config.Theme;
+            ApplicationThemeManager.Apply(
+                theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark);
+
+            MainWindow = services.GetRequiredService<MainWindow>();
+            MainWindow.Show();
+        }
+        catch (Exception exception)
+        {
+            ErrorDialog.Show("应用启动失败", exception);
+            Shutdown(1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        DispatcherUnhandledException -= OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
+        services?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        ErrorDialog.Show("界面发生未处理的异常", e.Exception);
+        Shutdown(1);
+    }
+
+    private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception exception)
+        {
+            ErrorDialog.Show("应用发生未处理的异常", exception);
+        }
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        e.SetObserved();
+        Dispatcher.BeginInvoke(() => ErrorDialog.Show("后台任务发生未处理的异常", e.Exception));
+    }
+}
