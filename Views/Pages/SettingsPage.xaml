@@ -1,0 +1,71 @@
+<Page x:Class="AliceToolkit.Views.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:models="clr-namespace:AliceToolkit.Models"
+      Title="设置">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="20,4,24,12"
+                   AutomationProperties.LiveSetting="Polite" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="20,16,24,20" MaxWidth="1000">
+                <TextBlock Text="设置" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+                <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}" />
+                            <TextBlock Text="启动设置" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" />
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="浏览…" Click="BrowseGame" Margin="8,0,0,0" />
+                            <ui:TextBox x:Name="GamePath" PlaceholderText="ZenlessZoneZero.exe"
+                                        Text="{Binding Launch.GameExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="XXMI 启动器" Target="{Binding ElementName=XxmiPath}" />
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="浏览…" Click="BrowseXxmi" Margin="8,0,0,0" />
+                            <ui:TextBox x:Name="XxmiPath" PlaceholderText="XXMI Launcher.exe"
+                                        Text="{Binding Launch.XxmiLauncherPath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="ZZMI Mods 目录" Target="{Binding ElementName=ModsPath}" />
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="浏览…" Click="BrowseMods" Margin="8,0,0,0" />
+                            <ui:TextBox x:Name="ModsPath" PlaceholderText="例如 XXMI Launcher\ZZMI\Mods"
+                                        Text="{Binding Launch.ModsDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <Label Content="默认启动模式" Target="{Binding ElementName=DefaultMode}" />
+                        <ComboBox x:Name="DefaultMode" SelectedValuePath="Tag" SelectedValue="{Binding Launch.Mode}">
+                            <ComboBoxItem Content="纯净官方启动" Tag="{x:Static models:GameLaunchMode.Official}" />
+                            <ComboBoxItem Content="XXMI 静默启动" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
+                        </ComboBox>
+                        <ui:Button Content="保存启动设置" Appearance="Primary" Command="{Binding SaveSettingsCommand}" Margin="0,12,0,0" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Padding="16" Margin="0,0,0,14" HorizontalContentAlignment="Stretch">
+                    <StackPanel>
+                        <TextBlock Text="本地运行日志" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding LogDirectory}" TextWrapping="Wrap" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,10" />
+                        <ui:Button Content="打开日志目录" Command="{Binding OpenLogsCommand}" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Padding="16" HorizontalContentAlignment="Stretch">
+                    <StackPanel>
+                        <TextBlock Text="配置文件" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="导出已保存的路径、默认模式和窗口参数。"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <ui:Button Content="导出启动设置" Click="ExportSettings" Margin="0,0,8,6" />
+                            <ui:Button Content="重置启动设置" Click="ResetSettings" Margin="0,0,0,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Page>

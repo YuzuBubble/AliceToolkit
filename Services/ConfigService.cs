@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 
 namespace AliceToolkit.Services;
@@ -20,13 +21,9 @@ public sealed class ConfigService : IConfigService
         }
     };
 
-    private readonly string configDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "ZZZToolkit");
-
     public AppConfig Load()
     {
-        var path = Path.Combine(configDirectory, "config.json");
+        var path = ToolkitDataPaths.ConfigPath;
 
         try
         {
@@ -46,9 +43,9 @@ public sealed class ConfigService : IConfigService
 
     public void Save(AppConfig config)
     {
-        Directory.CreateDirectory(configDirectory);
-        var path = Path.Combine(configDirectory, "config.json");
-        var temporaryPath = Path.Combine(configDirectory, $"config-{Guid.NewGuid():N}.tmp");
+        Directory.CreateDirectory(ToolkitDataPaths.DirectoryPath);
+        var path = ToolkitDataPaths.ConfigPath;
+        var temporaryPath = Path.Combine(ToolkitDataPaths.DirectoryPath, $"config-{Guid.NewGuid():N}.tmp");
 
         try
         {

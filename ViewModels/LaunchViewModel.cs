@@ -14,11 +14,12 @@ public sealed partial class LaunchViewModel : ObservableObject
     private readonly IConfigService configs;
     private readonly ILauncherService launcher;
     private readonly IModService modService;
-    private readonly string[] gameArguments;
-    private readonly string[] xxmiArguments;
+    private string[] gameArguments = [];
+    private string[] xxmiArguments = [];
     private IReadOnlyList<ModIni> mods = [];
     private string? scannedDirectory;
     private bool initialized;
+    private int settingsRevision;
 
     [ObservableProperty] private string gameExecutablePath = "";
     [ObservableProperty] private string xxmiLauncherPath = "";
@@ -40,7 +41,12 @@ public sealed partial class LaunchViewModel : ObservableObject
         this.configs = configs;
         this.launcher = launcher;
         this.modService = modService;
-        var config = configs.Load();
+        ApplySavedSettings(configs.Load());
+    }
+
+    internal void ApplySavedSettings(AppConfig config)
+    {
+        settingsRevision++;
         gameArguments = config.GameLaunchArguments ?? [];
         xxmiArguments = config.XxmiLaunchArguments ?? [];
         var settings = config.Launch ?? new LaunchSettings();
@@ -54,6 +60,7 @@ public sealed partial class LaunchViewModel : ObservableObject
         ScreenWidth = settings.ScreenWidth ?? "1920";
         ScreenHeight = settings.ScreenHeight ?? "1080";
         ExtraArguments = settings.ExtraArguments ?? "";
+        RefreshPreview();
     }
 
     public string CommandPreview
@@ -145,10 +152,15 @@ public sealed partial class LaunchViewModel : ObservableObject
     [RelayCommand]
     private async Task DetectPathsAsync()
     {
+        var revision = settingsRevision;
         var current = new LaunchPaths(GameExecutablePath, XxmiLauncherPath, ModsDirectory);
         try
         {
             var detected = await Task.Run(() => launcher.DetectPaths(current));
+            if (revision != settingsRevision)
+            {
+                return;
+            }
             if (GameExecutablePath == current.GameExecutable)
             {
                 GameExecutablePath = detected.GameExecutable;
@@ -174,12 +186,17 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
         catch (Exception error) when (IsOperationError(error))
         {
-            LaunchStatus = DescribeError(error);
+            if (revision == settingsRevision)
+            {
+                LaunchStatus = DescribeError(error);
+            }
         }
     }
 
     [RelayCommand]
-    private void SaveSettings()
+    private void SaveSettings() => TrySaveSettings();
+
+    internal bool TrySaveSettings()
     {
         try
         {
@@ -187,10 +204,12 @@ public sealed partial class LaunchViewModel : ObservableObject
             launcher.BuildCommand(snapshot);
             Persist(snapshot);
             LaunchStatus = "已保存启动设置。";
+            return true;
         }
         catch (Exception error) when (IsOperationError(error))
         {
             LaunchStatus = DescribeError(error);
+            return false;
         }
     }
 

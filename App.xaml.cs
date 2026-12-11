@@ -15,6 +15,7 @@ namespace AliceToolkit;
 
 public partial class App : Application
 {
+    private readonly IRuntimeLogService runtimeLog = new RuntimeLogService(TimeProvider.System);
     private ServiceProvider? services;
 
     public App()
@@ -29,9 +30,14 @@ public partial class App : Application
         try
         {
             base.OnStartup(e);
+            runtimeLog.Write("启动爱丽丝工具箱");
             services = new ServiceCollection()
                 .AddSingleton(TimeProvider.System)
                 .AddSingleton<IConfigService, ConfigService>()
+                .AddSingleton(runtimeLog)
+                .AddSingleton<IAccountProfileService, AccountProfileService>()
+                .AddSingleton<IRegistryDiagnosticService, RegistryDiagnosticService>()
+                .AddSingleton<ILaunchSettingsService, LaunchSettingsService>()
                 .AddSingleton<ILauncherService, LauncherService>()
                 .AddSingleton<IModService, ModService>()
                 .AddSingleton<IGachaCacheReader, GachaCacheReader>()
@@ -45,6 +51,8 @@ public partial class App : Application
                 .AddSingleton<LaunchViewModel>()
                 .AddSingleton<GachaViewModel>()
                 .AddSingleton<NoteViewModel>()
+                .AddSingleton<AccountViewModel>()
+                .AddSingleton<SettingsViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .AddTransient<LaunchPage>()
@@ -63,6 +71,7 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
+            runtimeLog.Write("应用启动失败", exception);
             ErrorDialog.Show("应用启动失败", exception);
             Shutdown(1);
         }
@@ -74,20 +83,23 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
         services?.Dispose();
+        runtimeLog.Write("退出爱丽丝工具箱");
         base.OnExit(e);
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         e.Handled = true;
+        runtimeLog.Write("界面发生未处理的异常", e.Exception);
         ErrorDialog.Show("界面发生未处理的异常", e.Exception);
         Shutdown(1);
     }
 
-    private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception exception)
         {
+            runtimeLog.Write("应用发生未处理的异常", exception);
             ErrorDialog.Show("应用发生未处理的异常", exception);
         }
     }
@@ -95,6 +107,7 @@ public partial class App : Application
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
         e.SetObserved();
+        runtimeLog.Write("后台任务发生未处理的异常", e.Exception);
         Dispatcher.BeginInvoke(() => ErrorDialog.Show("后台任务发生未处理的异常", e.Exception));
     }
 }

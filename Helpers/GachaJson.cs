@@ -81,42 +81,8 @@ internal static class GachaJson
     public static ulong NumericId(GachaPull pull) =>
         ulong.Parse(pull.Id, NumberStyles.None, CultureInfo.InvariantCulture);
 
-    public static async Task WriteAtomicAsync<T>(string path, T value, CancellationToken cancellationToken)
-    {
-        var destination = Path.GetFullPath(path);
-        var temporary = Path.Combine(Path.GetDirectoryName(destination)!, $".alice-{Guid.NewGuid():N}.tmp");
-        try
-        {
-            await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                bufferSize: 64 * 1024, useAsync: true))
-            {
-                await JsonSerializer.SerializeAsync(stream, value, Options, cancellationToken).ConfigureAwait(false);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, destination, overwrite: true);
-        }
-        finally
-        {
-            DeleteTemporary(temporary);
-        }
-    }
-
-    public static void DeleteTemporary(string temporary)
-    {
-        try
-        {
-            File.Delete(temporary);
-        }
-        catch (IOException)
-        {
-            // 清理失败时保留原本的读取或写入结果。
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // 清理失败时保留原本的读取或写入结果。
-        }
-    }
+    public static Task WriteAtomicAsync<T>(string path, T value, CancellationToken cancellationToken) =>
+        AtomicJsonFile.WriteAsync(path, value, Options, cancellationToken);
 }
 
 public sealed class GachaUidConverter : JsonConverter<string>

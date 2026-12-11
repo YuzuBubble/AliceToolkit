@@ -14,6 +14,7 @@ public sealed record AppConfig
     public string[] XxmiLaunchArguments { get; init; } = [];
     public LaunchSettings Launch { get; init; } = new();
     public NoteSettings Notes { get; init; } = new();
+    public AccountProfiles AccountProfiles { get; init; } = new();
     public AppTheme Theme { get; init; } = AppTheme.Dark;
     public double WindowWidth { get; init; } = 1100;
     public double WindowHeight { get; init; } = 720;

@@ -58,6 +58,13 @@ dotnet run --no-build
 
 验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载 Mock 测试数据」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
 
+## 本地账号档案与启动设置
+
+- 「账号管理」保存用户填写的备注、区服和可选 UID。选用档案只标记本地档案。使用「打开游戏登录入口」启动已配置的游戏，在对应区服的游戏客户端完成登录和切换。检测到游戏已运行时，页面提示在游戏内切换或关闭游戏后重新打开。 [HoYoverse 官方账号说明](https://support.hoyoverse.com/hc/en-us/articles/49686220120217-I-ve-recently-changed-my-device-and-I-ve-lost-my-game-progress-what-should-I-do)
+- 「注册表诊断」按区服只读枚举指定注册表路径的子项名与键值名。传统 SDK 键值名缺失时会给出诊断提示。名称列表用于判断路径和客户端行为，无法确认登录身份。 [Microsoft 文档](https://learn.microsoft.com/dotnet/api/microsoft.win32.registrykey.opensubkey?view=net-8.0)
+- 「设置」和「启动与补丁」使用同一份路径和默认启动模式。导出 JSON 包含已保存的游戏、XXMI、Mods 路径、默认模式和窗口选项。确认重置后会清空路径及启动参数，并恢复纯净官方启动。
+- 本地运行日志按日写入 `%LocalAppData%\ZZZToolkit\Logs`。日志记录应用生命周期、操作名称和异常类型及 HRESULT。通过设置页的按钮可打开目录。
+
 ## 开源仓库与许可证
 
 ### 构建与运行依赖
@@ -76,7 +83,7 @@ dotnet run --no-build
 | --- | --- | --- |
 | [SpectrumQT/XXMI-Launcher](https://github.com/SpectrumQT/XXMI-Launcher) | [GPL-3.0](https://github.com/SpectrumQT/XXMI-Launcher/blob/main/LICENSE) | 第 1 步从独立进程调用用户自行安装的启动器，使用上游公开的 `--nogui --xxmi ZZMI` CLI |
 | [leotorrez/ZZMI-Package](https://github.com/leotorrez/ZZMI-Package) | [GPL-3.0](https://github.com/leotorrez/ZZMI-Package/blob/main/LICENSE) | 查阅公开默认配置，确认 Mods 的 `DISABLED` 排除规则及 `F10` 重载键；ZZMI 由 XXMI 管理 |
-| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考[高级启动器文档](https://snaphutaorp.org/zh/features/game-launcher)中的常用参数开关与自定义参数交互 |
+| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考启动参数的呈现方式，以及按区服区分账号备注的交互 |
 | [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对调频接口与频段，以及[国服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs)、[国际服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs)的活动便笺路由和响应字段 |
 | [earthjasonlin/zzz-signal-search-export](https://github.com/earthjasonlin/zzz-signal-search-export) | [MIT](https://github.com/earthjasonlin/zzz-signal-search-export/blob/main/LICENSE) | 核对绝区零 WebView 缓存目录、分页参数及服务器时区 |
 | [UIGF-org/UIGF-org.github.io](https://github.com/UIGF-org/UIGF-org.github.io) | [MIT](https://github.com/UIGF-org/UIGF-org.github.io/blob/main/LICENSE) | 依据官方标准及 Schema 定义 `nap` 数据模型、导入校验和导出格式 |

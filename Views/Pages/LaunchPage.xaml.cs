@@ -1,10 +1,9 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 using AliceToolkit.Services;
 using AliceToolkit.ViewModels;
-using Microsoft.Win32;
 using Wpf.Ui.Controls;
 
 namespace AliceToolkit.Views.Pages;
@@ -28,7 +27,8 @@ public partial class LaunchPage : Page
 
     private void BrowseGame(object sender, RoutedEventArgs e)
     {
-        if (PickExecutable("选择游戏主程序", LauncherService.GameExecutableName, viewModel.GameExecutablePath) is { } path)
+        if (LaunchPathDialogs.PickExecutable(Window.GetWindow(this), "选择游戏主程序",
+            LauncherService.GameExecutableName, viewModel.GameExecutablePath) is { } path)
         {
             viewModel.GameExecutablePath = path;
         }
@@ -36,7 +36,8 @@ public partial class LaunchPage : Page
 
     private void BrowseXxmi(object sender, RoutedEventArgs e)
     {
-        if (PickExecutable("选择 XXMI 启动器", LauncherService.XxmiExecutableName, viewModel.XxmiLauncherPath) is { } path)
+        if (LaunchPathDialogs.PickExecutable(Window.GetWindow(this), "选择 XXMI 启动器",
+            LauncherService.XxmiExecutableName, viewModel.XxmiLauncherPath) is { } path)
         {
             viewModel.XxmiLauncherPath = path;
         }
@@ -44,15 +45,9 @@ public partial class LaunchPage : Page
 
     private async void BrowseMods(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择 ZZMI Mods 目录" };
-        if (Directory.Exists(viewModel.ModsDirectory))
+        if (LaunchPathDialogs.PickMods(Window.GetWindow(this), viewModel.ModsDirectory) is { } path)
         {
-            dialog.InitialDirectory = viewModel.ModsDirectory;
-        }
-
-        if (ShowDialog(dialog) == true)
-        {
-            viewModel.ModsDirectory = dialog.FolderName;
+            viewModel.ModsDirectory = path;
             await viewModel.ReloadModsCommand.ExecuteAsync(null);
         }
     }
@@ -66,19 +61,4 @@ public partial class LaunchPage : Page
             await viewModel.SetModEnabledAsync(mod, requested);
         }
     }
-
-    private string? PickExecutable(string title, string fileName, string currentPath)
-    {
-        var dialog = new OpenFileDialog { Title = title, Filter = $"{fileName}|{fileName}", CheckFileExists = true };
-        if (File.Exists(currentPath))
-        {
-            dialog.InitialDirectory = Path.GetDirectoryName(currentPath)!;
-            dialog.FileName = Path.GetFileName(currentPath);
-        }
-
-        return ShowDialog(dialog) == true ? dialog.FileName : null;
-    }
-
-    private bool? ShowDialog(CommonDialog dialog) =>
-        Window.GetWindow(this) is { } owner ? dialog.ShowDialog(owner) : dialog.ShowDialog();
 }
