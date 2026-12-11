@@ -6,6 +6,7 @@ using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 using AliceToolkit.Services;
 using AliceToolkit.Services.Gacha;
+using AliceToolkit.Services.Notes;
 using AliceToolkit.ViewModels;
 using AliceToolkit.Views;
 using AliceToolkit.Views.Pages;
@@ -29,6 +30,7 @@ public partial class App : Application
         {
             base.OnStartup(e);
             services = new ServiceCollection()
+                .AddSingleton(TimeProvider.System)
                 .AddSingleton<IConfigService, ConfigService>()
                 .AddSingleton<ILauncherService, LauncherService>()
                 .AddSingleton<IModService, ModService>()
@@ -36,8 +38,13 @@ public partial class App : Application
                 .AddSingleton<IGachaApiClient, GachaApiClient>()
                 .AddSingleton<IGachaHistoryStore, GachaHistoryStore>()
                 .AddSingleton<IUigfService, UigfService>()
+                .AddSingleton<INoteCookieProtector, DpapiNoteCookieProtector>()
+                .AddSingleton<INoteSettingsService, NoteSettingsService>()
+                .AddSingleton<INoteApiClient, NoteApiClient>()
+                .AddSingleton<INoteNotifier, DesktopNoteNotifier>()
                 .AddSingleton<LaunchViewModel>()
                 .AddSingleton<GachaViewModel>()
+                .AddSingleton<NoteViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .AddTransient<LaunchPage>()

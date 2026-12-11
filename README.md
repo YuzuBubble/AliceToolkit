@@ -42,6 +42,22 @@ dotnet run --no-build
 
 `gacha_type` 对应常驻 `1`、独家 `2`、音擎 `3`、邦布 `5`。`time` 使用对应 `timezone` 的 `yyyy-MM-dd HH:mm:ss` 本地时间格式，`id` 为 1 至 19 位数字串。缺失的可选稀有度不补造；统计面板会显示未知稀有度的记录数。 [UIGF v4.2 规范及 JSON Schema](https://uigf.org/zh/standards/uigf.html) · [UIGF 在线格式校验器](https://schema.uigf.org/)
 
+## 实时便笺
+
+1. 在「便笺账号」中填写对应站点、UID 和 Server ID，粘贴自己的米游社或 HoYoLAB Cookie 后保存。账号可分别绑定和切换。Cookie 由 Windows DPAPI 的 `CurrentUser` 保护，配置文件只写入加密后的值。切换站点需重新粘贴对应站点的 Cookie。
+2. 在「高级接口参数」选择区服，保存与所选接口匹配的 `x-rpc-app_version`、`x-rpc-client_type` 及签名参数。三个参数字段初始为空。DS2 对最终查询串计算 `MD5(salt=…&t=…&r=…&b=&q=…)`，界面还支持简单 DS 或按接口需要选择不发送 DS。
+3. 点击「刷新便笺」获取电量、刮刮卡、录像店、活跃度和周赏金。原始 `retcode`、`message` 和 HTTP 状态显示在同一页。若服务端要求验证码，请在对应的官方页面完成验证再更新 Cookie。
+4. 本地计时器每秒根据已读取的便笺推算电量，切换页面后仍会计时。启动工具箱后先刷新或加载数据，才能收到阈值提醒。游戏内消耗电量后再刷新可校正读数。 [电量恢复规则](https://www.icy-veins.com/zenless-zone-zero/battery-charge)
+
+两区服的活动便笺接口提供了可识别的便笺响应，因此用作默认地址。高级参数也能切换到 App 便笺接口。
+
+| 站点 | 默认活动便笺接口 | 可选 App 便笺接口 |
+| --- | --- | --- |
+| 米游社 | `https://api-takumi-record.mihoyo.com/event/game_record_zzz/api/zzz/note` | `https://api-takumi.mihoyo.com/game_record/app/zzz/api/note` |
+| HoYoLAB | `https://sg-act-public-api.hoyolab.com/event/game_record_zzz/api/zzz/note` | `https://bbs-api-os.hoyolab.com/game_record/app/zzz/api/note` |
+
+验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载 Mock 测试数据」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
+
 ## 开源仓库与许可证
 
 ### 构建与运行依赖
@@ -50,6 +66,7 @@ dotnet run --no-build
 | --- | --- | --- |
 | [dotnet/wpf](https://github.com/dotnet/wpf) | [MIT](https://github.com/dotnet/wpf/blob/main/LICENSE.TXT) | .NET 8 的 WPF 桌面 UI、XAML、窗口和文件对话框 |
 | [dotnet/runtime](https://github.com/dotnet/runtime) | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) | .NET 8 基础库，包括 `System.Text.Json`、`HttpClient` 和文件流；并通过 NuGet 引入 `Microsoft.Extensions.DependencyInjection 8.0.1` |
+| [dotnet/runtime 中的 ProtectedData](https://github.com/dotnet/runtime/tree/main/src/libraries/System.Security.Cryptography.ProtectedData) | [MIT](https://www.nuget.org/packages/System.Security.Cryptography.ProtectedData/8.0.0) | `System.Security.Cryptography.ProtectedData 8.0.0` 接入 Windows DPAPI，用于按当前 Windows 用户加密便笺 Cookie |
 | [CommunityToolkit/dotnet](https://github.com/CommunityToolkit/dotnet) | [MVVM NuGet 包为 MIT](https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2) | `CommunityToolkit.Mvvm 8.4.2` 提供属性通知、异步命令和取消命令 |
 | [lepoco/wpfui](https://github.com/lepoco/wpfui) | [MIT](https://www.nuget.org/packages/WPF-UI/4.3.0) | `WPF-UI 4.3.0` 提供 Fluent 窗口、导航、卡片及主题资源 |
 
@@ -60,9 +77,11 @@ dotnet run --no-build
 | [SpectrumQT/XXMI-Launcher](https://github.com/SpectrumQT/XXMI-Launcher) | [GPL-3.0](https://github.com/SpectrumQT/XXMI-Launcher/blob/main/LICENSE) | 第 1 步从独立进程调用用户自行安装的启动器，使用上游公开的 `--nogui --xxmi ZZMI` CLI |
 | [leotorrez/ZZMI-Package](https://github.com/leotorrez/ZZMI-Package) | [GPL-3.0](https://github.com/leotorrez/ZZMI-Package/blob/main/LICENSE) | 查阅公开默认配置，确认 Mods 的 `DISABLED` 排除规则及 `F10` 重载键；ZZMI 由 XXMI 管理 |
 | [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考[高级启动器文档](https://snaphutaorp.org/zh/features/game-launcher)中的常用参数开关与自定义参数交互 |
-| [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对绝区零国服和国际服调频接口、频段及 WebView 链接转换 |
+| [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对调频接口与频段，以及[国服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs)、[国际服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs)的活动便笺路由和响应字段 |
 | [earthjasonlin/zzz-signal-search-export](https://github.com/earthjasonlin/zzz-signal-search-export) | [MIT](https://github.com/earthjasonlin/zzz-signal-search-export/blob/main/LICENSE) | 核对绝区零 WebView 缓存目录、分页参数及服务器时区 |
 | [UIGF-org/UIGF-org.github.io](https://github.com/UIGF-org/UIGF-org.github.io) | [MIT](https://github.com/UIGF-org/UIGF-org.github.io/blob/main/LICENSE) | 依据官方标准及 Schema 定义 `nap` 数据模型、导入校验和导出格式 |
+| [UIGF-org/mihoyo-api-sdk](https://github.com/UIGF-org/mihoyo-api-sdk) | [MIT](https://github.com/UIGF-org/mihoyo-api-sdk/blob/main/LICENSE) | 核对 DS2 的签名输入、十进制随机数范围及简单签名的区别 |
+| [seriaati/genshin.py](https://github.com/seriaati/genshin.py) | [MIT](https://github.com/seriaati/genshin.py/blob/master/LICENSE) | 交叉核对绝区零便笺的回满秒数、活跃度、周委托与刮刮卡状态 |
 | [ajv-validator/ajv-cli](https://github.com/ajv-validator/ajv-cli) | [MIT](https://github.com/ajv-validator/ajv-cli/blob/master/LICENSE) | 开发期间临时使用 5.0.0，以 UIGF 官方 JSON Schema 校验导出样本 |
 
 爱丽丝工具箱的功能代码为独立实现，按本仓库的 [MIT 许可证](LICENSE) 发布。外部工具及参考项目由各自作者维护，仓库通过上述链接标注其用途和许可。

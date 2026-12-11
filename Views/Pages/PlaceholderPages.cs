@@ -2,10 +2,6 @@ using System.Windows.Controls;
 
 namespace AliceToolkit.Views.Pages;
 
-public sealed class NotePage : Page
-{
-}
-
 public sealed class AccountPage : Page
 {
 }
