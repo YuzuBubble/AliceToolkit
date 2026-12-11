@@ -1,4 +1,4 @@
-namespace ZZZToolkit.Models;
+namespace AliceToolkit.Models;
 
 public enum AppTheme
 {

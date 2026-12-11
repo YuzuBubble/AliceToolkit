@@ -1,6 +1,6 @@
-using ZZZToolkit.Models;
+using AliceToolkit.Models;
 
-namespace ZZZToolkit.Services;
+namespace AliceToolkit.Services;
 
 public interface IConfigService
 {

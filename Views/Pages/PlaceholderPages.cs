@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace ZZZToolkit.Views.Pages;
+namespace AliceToolkit.Views.Pages;
 
 public sealed class LaunchPage : Page
 {

@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using ZZZToolkit.Models;
-using ZZZToolkit.Services;
+using AliceToolkit.Models;
+using AliceToolkit.Services;
 
-namespace ZZZToolkit.ViewModels;
+namespace AliceToolkit.ViewModels;
 
 public sealed class MainWindowViewModel(IConfigService configService) : ObservableObject
 {

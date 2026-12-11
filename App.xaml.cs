@@ -2,14 +2,14 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Wpf.Ui.Appearance;
-using ZZZToolkit.Helpers;
-using ZZZToolkit.Models;
-using ZZZToolkit.Services;
-using ZZZToolkit.ViewModels;
-using ZZZToolkit.Views;
-using ZZZToolkit.Views.Pages;
+using AliceToolkit.Helpers;
+using AliceToolkit.Models;
+using AliceToolkit.Services;
+using AliceToolkit.ViewModels;
+using AliceToolkit.Views;
+using AliceToolkit.Views.Pages;
 
-namespace ZZZToolkit;
+namespace AliceToolkit;
 
 public partial class App : Application
 {

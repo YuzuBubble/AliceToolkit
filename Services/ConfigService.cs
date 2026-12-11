@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ZZZToolkit.Models;
+using AliceToolkit.Models;
 
-namespace ZZZToolkit.Services;
+namespace AliceToolkit.Services;
 
 public sealed class ConfigService : IConfigService
 {

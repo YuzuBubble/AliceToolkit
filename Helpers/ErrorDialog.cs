@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace ZZZToolkit.Helpers;
+namespace AliceToolkit.Helpers;
 
 internal static class ErrorDialog
 {

@@ -1,6 +1,6 @@
-# 爱丽丝工具箱 · ZZZToolkit
+# 爱丽丝工具箱
 
-面向《绝区零》的开源、独立 Windows 桌面工具项目。第 0 步包含 Fluent 暗色导航壳、五个空白入口和本地配置读写。项目采用 MIT 许可证。
+面向《绝区零》的开源、独立 Windows 桌面工具项目，名称取自游戏角色爱丽丝。第 0 步包含 Fluent 暗色导航壳、五个空白入口和本地配置读写。项目采用 MIT 许可证。
 
 ## 构建和运行
 
@@ -11,7 +11,7 @@ dotnet build
 dotnet run --no-build
 ```
 
-`ZZZToolkit.csproj` 中的 NuGet 版本是构建基线。升级依赖时填写实际版本号并重新验证构建和桌面启动。
+`AliceToolkit.csproj` 中的 NuGet 版本是构建基线。升级依赖时填写实际版本号并重新验证构建和桌面启动。
 
 ## 本地配置
 

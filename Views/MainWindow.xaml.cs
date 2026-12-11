@@ -3,11 +3,11 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using Wpf.Ui.Controls;
-using ZZZToolkit.Helpers;
-using ZZZToolkit.ViewModels;
-using ZZZToolkit.Views.Pages;
+using AliceToolkit.Helpers;
+using AliceToolkit.ViewModels;
+using AliceToolkit.Views.Pages;
 
-namespace ZZZToolkit.Views;
+namespace AliceToolkit.Views;
 
 public partial class MainWindow : FluentWindow
 {
