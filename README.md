@@ -29,6 +29,14 @@ dotnet run --no-build
 - 自动检测会检查已保存路径、Windows App Paths、XXMI 配置和常用游戏安装目录。自定义安装可用「浏览」指定路径。
 - 列表每行对应一个 INI 文件，显示所属模组和相对路径。开关只修改文件名。若所在目录以 `DISABLED` 开头，该目录下的开关为只读。游戏运行期间变更后，请回到游戏按 ZZMI 默认键位 `F10` 重载。 [ZZMI 默认配置](https://github.com/leotorrez/ZZMI-Package/blob/main/ZZMI/d3dx.ini)
 
+### 国服官服与 B 服切换
+
+1. 在「启动与补丁」选择已安装的国服游戏主程序，退出游戏和它的启动器，再在「客户端渠道」选择官服或 B 服。「仅切换」应用目标渠道。「启动」在纯净启动模式下先应用目标渠道，再打开同目录的游戏。各渠道仍使用各自的登录入口。
+2. 工具读取米哈游启动器的官服、B 服正式版本及主程序校验值，仅在两渠道版本和主程序一致时处理。B 服登录 SDK 从官方地址获取，校验下载包和逐文件清单后，只应用其中的渠道文件及 `config.ini` 的渠道字段。 [Starward 启动器接口实现](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/HoYoPlay/HoYoPlayClient.cs#L174)
+3. 本地备份和未完成事务保存在 `%LocalAppData%\ZZZToolkit\ChannelSwitch`。写入失败时自动回滚。断电或进程中断后，保持游戏关闭，并点击「恢复中断切换」。检测到外部修改时会保留备份并提示原因。
+
+使用 XXMI 时，可先「仅切换」，然后选择「按当前渠道启动」，让 XXMI 使用已切换的同一个目录。官方启动器更新或修复后，可用「刷新渠道」重新读取当前安装状态。
+
 ## 调频记录
 
 1. 在游戏内打开一次调频历史页，再在「爱丽丝工具箱」的「调频记录」页选择「从游戏缓存同步」。工具从已保存的游戏路径定位最新的 `ZenlessZoneZero_Data\webCaches\…\Cache\Cache_Data\data_2`，复制到临时文件后只读解析。缓存被独占时，可关闭游戏后重试，或使用「手动粘贴调频记录 URL」。
@@ -89,7 +97,7 @@ dotnet run --no-build
 | --- | --- | --- |
 | [SpectrumQT/XXMI-Launcher](https://github.com/SpectrumQT/XXMI-Launcher) | [GPL-3.0](https://github.com/SpectrumQT/XXMI-Launcher/blob/main/LICENSE) | 第 1 步从独立进程调用用户自行安装的启动器，使用上游公开的 `--nogui --xxmi ZZMI` CLI |
 | [leotorrez/ZZMI-Package](https://github.com/leotorrez/ZZMI-Package) | [GPL-3.0](https://github.com/leotorrez/ZZMI-Package/blob/main/LICENSE) | 查阅公开默认配置，确认 Mods 的 `DISABLED` 排除规则及 `F10` 重载键；ZZMI 由 XXMI 管理 |
-| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考首页仪表盘、侧栏层级、启动命令区、设置卡片，以及按区服区分账号备注的交互。 [首页文档](https://snaphutaorp.org/zh/features/dashboard.html) · [启动器文档](https://snaphutaorp.org/zh/features/game-launcher.html) |
+| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考首页、侧栏、设置卡片、区服账号备注，以及启动前在同一目录处理渠道配置和 SDK 的流程。 [首页文档](https://snaphutaorp.org/zh/features/dashboard.html) · [启动器文档](https://snaphutaorp.org/zh/features/game-launcher.html) |
 | [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对调频接口与频段，以及[国服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs)、[国际服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs)的活动便笺路由和响应字段 |
 | [earthjasonlin/zzz-signal-search-export](https://github.com/earthjasonlin/zzz-signal-search-export) | [MIT](https://github.com/earthjasonlin/zzz-signal-search-export/blob/main/LICENSE) | 核对绝区零 WebView 缓存目录、分页参数及服务器时区 |
 | [UIGF-org/UIGF-org.github.io](https://github.com/UIGF-org/UIGF-org.github.io) | [MIT](https://github.com/UIGF-org/UIGF-org.github.io/blob/main/LICENSE) | 依据官方标准及 Schema 定义 `nap` 数据模型、导入校验和导出格式 |

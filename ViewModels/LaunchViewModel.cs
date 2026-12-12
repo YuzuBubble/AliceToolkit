@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Net.Http;
 using System.Security;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +14,7 @@ public sealed partial class LaunchViewModel : ObservableObject
 {
     private readonly IConfigService configs;
     private readonly ILauncherService launcher;
+    private readonly IGameChannelService channels;
     private readonly IModService modService;
     private string[] gameArguments = [];
     private string[] xxmiArguments = [];
@@ -25,6 +27,10 @@ public sealed partial class LaunchViewModel : ObservableObject
     [ObservableProperty] private string xxmiLauncherPath = "";
     [ObservableProperty] private string modsDirectory = "";
     [ObservableProperty] private GameLaunchMode mode;
+    [ObservableProperty] private GameChannel targetChannel;
+    [ObservableProperty] private GameChannelStatus channelStatus = new(null, null, false, "");
+    [ObservableProperty] private string channelOperation = "";
+    [ObservableProperty] private bool workingWithChannel;
     [ObservableProperty] private bool popupWindow;
     [ObservableProperty] private bool useCustomResolution;
     [ObservableProperty] private string screenWidth = "1920";
@@ -36,10 +42,11 @@ public sealed partial class LaunchViewModel : ObservableObject
     [ObservableProperty] private string modsStatus = "";
     [ObservableProperty] private bool workingWithMods;
 
-    public LaunchViewModel(IConfigService configs, ILauncherService launcher, IModService modService)
+    public LaunchViewModel(IConfigService configs, ILauncherService launcher, IGameChannelService channels, IModService modService)
     {
         this.configs = configs;
         this.launcher = launcher;
+        this.channels = channels;
         this.modService = modService;
         ApplySavedSettings(configs.Load());
     }
@@ -55,12 +62,14 @@ public sealed partial class LaunchViewModel : ObservableObject
         XxmiLauncherPath = config.XxmiLauncherPath ?? "";
         ModsDirectory = settings.ModsDirectory ?? "";
         Mode = settings.Mode;
+        TargetChannel = settings.TargetChannel;
         PopupWindow = settings.PopupWindow;
         UseCustomResolution = settings.UseCustomResolution;
         ScreenWidth = settings.ScreenWidth ?? "1920";
         ScreenHeight = settings.ScreenHeight ?? "1080";
         ExtraArguments = settings.ExtraArguments ?? "";
         RefreshPreview();
+        RefreshChannel();
     }
 
     public string CommandPreview
@@ -79,6 +88,7 @@ public sealed partial class LaunchViewModel : ObservableObject
     }
 
     public bool CanModifyMods => !WorkingWithMods;
+    public bool CanEditChannel => !WorkingWithChannel;
 
     public IEnumerable<ModIni> VisibleMods
     {
@@ -98,6 +108,7 @@ public sealed partial class LaunchViewModel : ObservableObject
             initialized = true;
             await DetectPathsAsync();
         }
+        RefreshChannel();
     }
 
     public async Task SetModEnabledAsync(ModIni mod, bool enabled)
@@ -213,13 +224,28 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    private bool CanStartGame() => !WorkingWithChannel;
+
+    [RelayCommand(CanExecute = nameof(CanStartGame))]
     private async Task StartGameAsync()
     {
         var snapshot = Snapshot();
         try
         {
             var command = launcher.BuildCommand(snapshot);
+            var target = snapshot.Launch.TargetChannel;
+            if (snapshot.Launch.Mode == GameLaunchMode.Xxmi && target != GameChannel.Current)
+            {
+                throw new InvalidOperationException("XXMI 按自己的游戏路径启动。请先「仅切换」，再把渠道设为「按当前渠道启动」。");
+            }
+            if (target != GameChannel.Current)
+            {
+                await SwitchForLaunchAsync(snapshot.GameExecutablePath, target);
+            }
+            else if (channels.Inspect(snapshot.GameExecutablePath).NeedsRecovery)
+            {
+                throw new InvalidOperationException("请先恢复未完成的渠道切换。");
+            }
             Persist(snapshot);
             using var process = launcher.Start(command);
             LaunchStatus = $"已启动进程，PID {process.Id}。";
@@ -234,6 +260,69 @@ public sealed partial class LaunchViewModel : ObservableObject
             LaunchStatus = DescribeError(error);
         }
     }
+
+    private bool CanSwitchChannel() => !WorkingWithChannel && !ChannelStatus.NeedsRecovery &&
+        ChannelStatus.Channel is { } current && TargetChannel != GameChannel.Current && current != TargetChannel;
+
+    [RelayCommand(CanExecute = nameof(CanSwitchChannel))]
+    private async Task SwitchChannelAsync()
+    {
+        try
+        {
+            await SwitchForLaunchAsync(GameExecutablePath.Trim(), TargetChannel);
+        }
+        catch (Exception error) when (IsOperationError(error))
+        {
+            // SwitchForLaunchAsync 已把异常写入渠道状态。
+        }
+    }
+
+    private async Task SwitchForLaunchAsync(string executable, GameChannel target)
+    {
+        WorkingWithChannel = true;
+        try
+        {
+            var progress = new Progress<string>(message => ChannelOperation = message);
+            var status = await channels.SwitchAsync(executable, target, progress);
+            ChannelOperation = $"已确认客户端为{GameChannelStatus.DisplayName(target)} · {status.Version}。";
+        }
+        catch (Exception error) when (IsOperationError(error))
+        {
+            ChannelOperation = DescribeError(error);
+            throw;
+        }
+        finally
+        {
+            RefreshChannel();
+            WorkingWithChannel = false;
+        }
+    }
+
+    private bool CanRecoverChannel() => !WorkingWithChannel && ChannelStatus.NeedsRecovery;
+
+    [RelayCommand(CanExecute = nameof(CanRecoverChannel))]
+    private async Task RecoverChannelAsync()
+    {
+        WorkingWithChannel = true;
+        ChannelOperation = "正在恢复上次切换前的渠道文件…";
+        try
+        {
+            await channels.RecoverAsync(GameExecutablePath.Trim());
+            ChannelOperation = "已恢复上次切换前的渠道。";
+        }
+        catch (Exception error) when (IsOperationError(error))
+        {
+            ChannelOperation = DescribeError(error);
+        }
+        finally
+        {
+            RefreshChannel();
+            WorkingWithChannel = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RefreshChannel() => ChannelStatus = channels.Inspect(GameExecutablePath.Trim());
 
     [RelayCommand]
     private async Task ReloadModsAsync()
@@ -271,7 +360,20 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
     }
 
-    partial void OnGameExecutablePathChanged(string value) => RefreshPreview();
+    partial void OnGameExecutablePathChanged(string value)
+    {
+        RefreshPreview();
+        ChannelOperation = "";
+        RefreshChannel();
+    }
+    partial void OnTargetChannelChanged(GameChannel value) => SwitchChannelCommand.NotifyCanExecuteChanged();
+    partial void OnChannelStatusChanged(GameChannelStatus value) => NotifyChannelCommands();
+    partial void OnWorkingWithChannelChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanEditChannel));
+        StartGameCommand.NotifyCanExecuteChanged();
+        NotifyChannelCommands();
+    }
     partial void OnXxmiLauncherPathChanged(string value) => RefreshPreview();
     partial void OnModeChanged(GameLaunchMode value) => RefreshPreview();
     partial void OnPopupWindowChanged(bool value) => RefreshPreview();
@@ -298,6 +400,12 @@ public sealed partial class LaunchViewModel : ObservableObject
 
     private void RefreshPreview() => OnPropertyChanged(nameof(CommandPreview));
 
+    private void NotifyChannelCommands()
+    {
+        SwitchChannelCommand.NotifyCanExecuteChanged();
+        RecoverChannelCommand.NotifyCanExecuteChanged();
+    }
+
     private AppConfig Snapshot() => new()
     {
         GameExecutablePath = GameExecutablePath.Trim(),
@@ -307,6 +415,7 @@ public sealed partial class LaunchViewModel : ObservableObject
         Launch = new LaunchSettings
         {
             Mode = Mode,
+            TargetChannel = TargetChannel,
             ModsDirectory = ModsDirectory.Trim(),
             PopupWindow = PopupWindow,
             UseCustomResolution = UseCustomResolution,
@@ -327,10 +436,13 @@ public sealed partial class LaunchViewModel : ObservableObject
     }
 
     private static bool IsOperationError(Exception error) => error is
-        IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
-        or Win32Exception or JsonException or SecurityException;
+        IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
+        or Win32Exception or JsonException or HttpRequestException or SecurityException or OperationCanceledException;
 
-    private static string DescribeError(Exception error) => error is Win32Exception native
-        ? $"{native.Message}（Windows 错误码 {native.NativeErrorCode}）"
-        : error.Message;
+    private static string DescribeError(Exception error) => error switch
+    {
+        Win32Exception native => $"{native.Message}（Windows 错误码 {native.NativeErrorCode}）",
+        OperationCanceledException => "渠道操作已取消或超时，请重试。",
+        _ => error.Message
+    };
 }

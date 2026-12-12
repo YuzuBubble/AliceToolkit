@@ -8,6 +8,7 @@ using Wpf.Ui.Appearance;
 using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 using AliceToolkit.Services;
+using AliceToolkit.Services.Channels;
 using AliceToolkit.Services.Gacha;
 using AliceToolkit.Services.Notes;
 using AliceToolkit.ViewModels;
@@ -44,6 +45,8 @@ public partial class App : Application
                 .AddSingleton<INavigationViewPageProvider, NavigationPageProvider>()
                 .AddSingleton<INavigationService, NavigationService>()
                 .AddSingleton<ILauncherService, LauncherService>()
+                .AddSingleton<OfficialChannelCatalog>()
+                .AddSingleton<IGameChannelService, GameChannelService>()
                 .AddSingleton<IModService, ModService>()
                 .AddSingleton<IGachaCacheReader, GachaCacheReader>()
                 .AddSingleton<IGachaApiClient, GachaApiClient>()

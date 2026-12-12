@@ -17,15 +17,43 @@
                 <TextBlock Text="启动与补丁" Style="{StaticResource PageHeading}" Margin="0" />
             </DockPanel>
 
+            <Border Style="{StaticResource ContentCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:Button DockPanel.Dock="Right" Content="刷新渠道" Command="{Binding RefreshChannelCommand}"
+                                   IsEnabled="{Binding CanEditChannel}" />
+                        <TextBlock Text="客户端渠道" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding ChannelStatus.Detail}" Style="{StaticResource SecondaryCopy}"
+                               AutomationProperties.LiveSetting="Polite" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <ComboBox Width="165" Margin="0,0,8,6" IsEnabled="{Binding CanEditChannel}"
+                                  AutomationProperties.Name="目标客户端渠道"
+                                  SelectedValuePath="Tag" SelectedValue="{Binding TargetChannel}">
+                            <ComboBoxItem Content="按当前渠道启动" Tag="{x:Static models:GameChannel.Current}" />
+                            <ComboBoxItem Content="官服" Tag="{x:Static models:GameChannel.Official}" />
+                            <ComboBoxItem Content="B 服" Tag="{x:Static models:GameChannel.Bilibili}" />
+                        </ComboBox>
+                        <ui:Button Content="仅切换" Command="{Binding SwitchChannelCommand}" Margin="0,0,8,6" />
+                        <ui:Button Content="恢复中断切换" Command="{Binding RecoverChannelCommand}" Margin="0,0,0,6" />
+                    </WrapPanel>
+                    <TextBlock Text="纯净启动会先应用所选渠道。切换前请退出游戏与其启动器。"
+                               Style="{StaticResource SecondaryCopy}" />
+                    <TextBlock Text="{Binding ChannelOperation}" Style="{StaticResource StatusCopy}"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+
             <controls:CardGrid MinimumColumnWidth="295" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,12">
                 <Border Style="{StaticResource ColumnCard}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
-                            <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}" />
+                            <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}"
+                                       IsEnabled="{Binding CanEditChannel}" />
                             <TextBlock VerticalAlignment="Center" Text="游戏路径" Style="{StaticResource SectionHeading}" />
                         </DockPanel>
                         <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" />
-                        <DockPanel Margin="0,0,0,9">
+                        <DockPanel Margin="0,0,0,9" IsEnabled="{Binding CanEditChannel}">
                             <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseGame" />
                             <ui:TextBox x:Name="GamePath"
                                         PlaceholderText="ZenlessZoneZero.exe"

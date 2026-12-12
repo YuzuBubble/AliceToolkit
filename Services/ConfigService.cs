@@ -15,6 +15,7 @@ public sealed class ConfigService : IConfigService
         {
             new JsonStringEnumConverter<AppTheme>(JsonNamingPolicy.CamelCase, false),
             new JsonStringEnumConverter<GameLaunchMode>(JsonNamingPolicy.CamelCase, false),
+            new JsonStringEnumConverter<GameChannel>(JsonNamingPolicy.CamelCase, false),
             new JsonStringEnumConverter<NoteRegion>(JsonNamingPolicy.CamelCase, false),
             new JsonStringEnumConverter<NoteSignatureMode>(JsonNamingPolicy.CamelCase, false),
             new JsonStringEnumConverter<NoteEndpoint>(JsonNamingPolicy.CamelCase, false)

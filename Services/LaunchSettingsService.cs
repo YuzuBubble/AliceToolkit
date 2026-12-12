@@ -11,7 +11,11 @@ public sealed class LaunchSettingsService(IConfigService configs) : ILaunchSetti
     private static readonly JsonSerializerOptions ExportOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter<GameLaunchMode>(JsonNamingPolicy.CamelCase, false) }
+        Converters =
+        {
+            new JsonStringEnumConverter<GameLaunchMode>(JsonNamingPolicy.CamelCase, false),
+            new JsonStringEnumConverter<GameChannel>(JsonNamingPolicy.CamelCase, false)
+        }
     };
 
     public Task ExportAsync(string path, CancellationToken cancellationToken = default)
@@ -26,11 +30,12 @@ public sealed class LaunchSettingsService(IConfigService configs) : ILaunchSetti
         return AtomicJsonFile.WriteAsync(path, new
         {
             format = "AliceToolkit.LaunchSettings",
-            version = 1,
+            version = 2,
             gameExecutablePath = config.GameExecutablePath ?? "",
             xxmiLauncherPath = config.XxmiLauncherPath ?? "",
             modsDirectory = launch.ModsDirectory ?? "",
             defaultMode = launch.Mode,
+            targetChannel = launch.TargetChannel,
             popupWindow = launch.PopupWindow,
             useCustomResolution = launch.UseCustomResolution,
             screenWidth = launch.ScreenWidth,

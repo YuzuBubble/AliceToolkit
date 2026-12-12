@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using AliceToolkit.Helpers;
 using AliceToolkit.Models;
+using AliceToolkit.Services.Channels;
 
 namespace AliceToolkit.Services;
 
@@ -55,7 +56,10 @@ public sealed class LauncherService : ILauncherService
         {
             throw new ArgumentException("启动参数不能包含空字符。");
         }
-        return new LaunchCommand(string.IsNullOrWhiteSpace(executable) ? expectedName : executable.Trim(), arguments);
+        return new LaunchCommand(string.IsNullOrWhiteSpace(executable) ? expectedName : executable.Trim(), arguments)
+        {
+            ExpectedChannel = useXxmi ? GameChannel.Current : settings.TargetChannel
+        };
     }
 
     public string FormatCommand(LaunchCommand command) => string.Join(' ',
@@ -75,6 +79,16 @@ public sealed class LauncherService : ILauncherService
             throw new FileNotFoundException("找不到启动程序。", executable);
         }
 
+        var workspace = Path.GetFileName(executable).Equals(GameExecutableName, StringComparison.OrdinalIgnoreCase)
+            ? new GameChannelWorkspace(executable)
+            : null;
+        using var lease = workspace?.Hold();
+        workspace?.EnsureReadyToLaunch(command.ExpectedChannel);
+        if (workspace is not null && command.ExpectedChannel != GameChannel.Current && IsNativeGameRunning())
+        {
+            throw new InvalidOperationException("《绝区零》已在运行，请先退出游戏。");
+        }
+
         var info = new ProcessStartInfo(executable)
         {
             WorkingDirectory = Path.GetDirectoryName(executable)!,
@@ -87,7 +101,9 @@ public sealed class LauncherService : ILauncherService
         return Process.Start(info) ?? throw new InvalidOperationException("Windows 未返回启动进程。");
     }
 
-    public bool IsGameRunning()
+    public bool IsGameRunning() => IsNativeGameRunning();
+
+    internal static bool IsNativeGameRunning()
     {
         var processes = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(GameExecutableName));
         try
