@@ -12,6 +12,15 @@ namespace AliceToolkit.Views.Pages.Library;
 
 internal static class WikiPreview
 {
+    private static FrameworkElement Entry(string name, string kind, string secondary, string? rank = null)
+    {
+        var metadata = VStack(4, Heading(kind, 13), Muted(secondary, 12, true));
+        var row = Columns((Px(62), GameArt.Tile(name, 52)), (Star(), metadata),
+            (AutoLen, rank == null ? new Border() : RankBadge(rank)));
+        row.ToolTip = name;
+        return row;
+    }
+
     public static FrameworkElement AgentPage(PageContext context)
     {
         var agents = SampleStore.Agents;
@@ -31,12 +40,11 @@ internal static class WikiPreview
             ],
             Sorts = [new("按稀有度", items => items.OrderByDescending(agent => agent.Rank)), new("按名称", items => items.OrderBy(agent => agent.Name))],
             Favorite = agent => SampleStore.FavoriteAgents.Contains(agent.Id),
-            ListItem = agent => HStack(10, GameArt.Tile(agent.Name, 46),
-                Muted($"{agent.Attribute} · {agent.Specialty}"), RankBadge(agent.Rank)),
+            ListItem = agent => Entry(agent.Name, $"{agent.Attribute} · {agent.Specialty}", agent.Faction, agent.Rank),
             Detail = (agent, handle) =>
             {
                 var headline = HStack(10, GameArt.Tile(agent.Name, 94),
-                    HStack(6, AttrChip(agent.Attribute), Chip(agent.Specialty), Chip(agent.Faction)));
+                    VStack(6, HStack(6, AttrChip(agent.Attribute), Chip(agent.Specialty)), Chip(agent.Faction)));
                 var commands = HStack(6,
                     Btn(SampleStore.FavoriteAgents.Contains(agent.Id) ? "取消收藏" : "收藏", Icon.Star24, () =>
                     {
@@ -84,8 +92,7 @@ internal static class WikiPreview
             Filters = [new("稀有度", ["全部稀有度", "S", "A"], (engine, rank) => engine.Rank == rank),
                 new("特性", ["全部特性", "强攻", "击破", "异常", "支援", "防护"], (engine, spec) => engine.Specialty == spec)],
             Sorts = [new("按稀有度", items => items.OrderByDescending(engine => engine.Rank)), new("按攻击力", items => items.OrderByDescending(engine => engine.AtkMax))],
-            ListItem = engine => HStack(9, GameArt.Tile(engine.Name, 46),
-                Muted($"{engine.Specialty} · {engine.SubStat}"), RankBadge(engine.Rank)),
+            ListItem = engine => Entry(engine.Name, engine.Specialty, engine.SubStat, engine.Rank),
             Detail = (engine, _) =>
             {
                 var effect = Muted("", 13, true);
@@ -131,7 +138,7 @@ internal static class WikiPreview
             SearchText = enemy => $"{enemy.Name} {enemy.Faction} {enemy.Category}",
             Filters = [new("类别", new[] { "全部类别" }.Concat(SampleStore.Enemies.Select(enemy => enemy.Category).Distinct()).ToArray(),
                 (enemy, type) => enemy.Category == type)],
-            ListItem = enemy => HStack(10, GameArt.Tile(enemy.Name, 46), Muted($"{enemy.Category} · {enemy.Faction}")),
+            ListItem = enemy => Entry(enemy.Name, enemy.Category, enemy.Faction),
             Detail = (enemy, _) =>
             {
                 var note = Input("策略备注", SampleStore.EnemyNotes.GetValueOrDefault(enemy.Id, ""));
@@ -146,7 +153,9 @@ internal static class WikiPreview
                     Card(VStack(10, HStack(10, GameArt.Tile(enemy.Name, 84),
                         Muted($"{enemy.Category} · {enemy.Faction}")), Muted(enemy.Description, 13, true))),
                     Section("属性与抗性", VStack(8, KeyValues([("基础生命", enemy.BaseHp.ToString("N0")), ("基础防御", enemy.BaseDef.ToString("N0")),
-                        ("弱点", string.Join(" · ", enemy.Weak)), ("抗性", string.Join(" · ", enemy.Resist))]))),
+                        ("类别", enemy.Category)]),
+                        Heading("弱点", 13), Wrap(enemy.Weak.Select(element => (UIElement)AttrChip(element)).ToArray()),
+                        Heading("抗性", 13), Wrap(enemy.Resist.Select(element => (UIElement)AttrChip(element)).ToArray()))),
                     Section("战斗机制", VStack(7, enemy.Mechanics.Select(mechanic => (UIElement)Inset(VStack(4,
                         Heading(mechanic.Title, 14), Muted(mechanic.Text, 12, true)))).ToArray())),
                     Section("推荐代理人", Wrap(counters.ToArray())),

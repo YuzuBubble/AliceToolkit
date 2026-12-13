@@ -72,6 +72,7 @@ internal sealed class GameChannelConfiguration
         var gameBiz = Get("game_biz").ToLowerInvariant();
         Channel = (channel, subChannel, cps, gameBiz) switch
         {
+            (_, _, _, "nap_global") => GameChannel.International,
             ("14", "0", BilibiliCps or "bilibili", "" or "nap_cn" or "nap_bilibili") => GameChannel.Bilibili,
             ("1", "0" or "1" or "2", OfficialCps or "mihoyo" or "hyp_mihoyo" or "pcbackup322" or "zzz_mihoyo_pc",
                 "" or "nap_cn") => GameChannel.Official,

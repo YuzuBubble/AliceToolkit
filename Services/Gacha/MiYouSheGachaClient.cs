@@ -50,7 +50,7 @@ public sealed class MiYouSheGachaClient : IMiYouSheGachaClient, IDisposable
         NoteAccount account, string? appVersion, IProgress<GachaProgress>? progress, CancellationToken cancellationToken)
     {
         var role = ReadRole(account);
-        appVersion = string.IsNullOrWhiteSpace(appVersion) ? null : appVersion.Trim();
+        appVersion = string.IsNullOrWhiteSpace(appVersion) ? RecordDefaults.MainlandVersion : appVersion.Trim();
         if (appVersion is not null && appVersion.Any(c => c is < '!' or > '~'))
         {
             throw new ArgumentException("请在实时便笺的国服高级接口参数中检查 App 版本。");
@@ -70,12 +70,15 @@ public sealed class MiYouSheGachaClient : IMiYouSheGachaClient, IDisposable
                 }
                 using var document = await ReadAsync(RecordApi, role, arguments, appVersion, cancellationToken).ConfigureAwait(false);
                 var data = document.RootElement.GetProperty("data");
-                var items = RequireArray(data, "gacha_item_list");
-                if (!data.TryGetProperty("has_more", out var hasMore) ||
-                    hasMore.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                var more = data.TryGetProperty("has_more", out var hasMore) ? hasMore.ValueKind switch
                 {
-                    throw new InvalidDataException("米游社逐抽响应缺少分页标记。");
-                }
+                    JsonValueKind.True => true,
+                    JsonValueKind.False => false,
+                    _ => throw new InvalidDataException("米游社分页标记无效。")
+                } : false;
+                if (!more && data.TryGetProperty("gacha_item_list", out var empty) && empty.ValueKind == JsonValueKind.Null)
+                    break;
+                var items = RequireArray(data, "gacha_item_list");
                 var responseUid = Text(data, "uid");
                 if (responseUid is not null && GachaJson.NormalizeUid(responseUid) != role.Uid)
                 {
@@ -94,7 +97,7 @@ public sealed class MiYouSheGachaClient : IMiYouSheGachaClient, IDisposable
                     last = ReadPull(row, pool);
                     pulls.Add(last);
                 }
-                if (!hasMore.GetBoolean())
+                if (!more)
                 {
                     break;
                 }
@@ -344,7 +347,11 @@ public sealed class MiYouSheGachaClient : IMiYouSheGachaClient, IDisposable
             Time = time.ToString(GachaJson.TimeFormat, CultureInfo.InvariantCulture),
             Count = "1",
             Name = Text(row, "item_name"),
-            ItemType = Text(row, "item_type"),
+            ItemType = Text(row, "item_type") switch
+            {
+                "ITEM_TYPE_AVATAR" => "代理人", "ITEM_TYPE_WEAPON" => "音擎", "ITEM_TYPE_BANGBOO" => "邦布",
+                var type => type
+            },
             RankType = Text(row, "rarity")?.ToUpperInvariant() switch { "S" => "4", "A" => "3", "B" => "2", _ => null }
         };
         GachaJson.ValidatePull(pull);

@@ -31,6 +31,7 @@ public sealed class LaunchSettingsService(IConfigService configs) : ILaunchSetti
         {
             format = "AliceToolkit.LaunchSettings",
             version = 2,
+            alternateGamePath = config.AlternateGamePath,
             gameExecutablePath = config.GameExecutablePath ?? "",
             xxmiLauncherPath = config.XxmiLauncherPath ?? "",
             modsDirectory = launch.ModsDirectory ?? "",
@@ -48,6 +49,7 @@ public sealed class LaunchSettingsService(IConfigService configs) : ILaunchSetti
         var defaults = new AppConfig();
         var current = configs.Load() with
         {
+            AlternateGamePath = "",
             GameExecutablePath = defaults.GameExecutablePath,
             XxmiLauncherPath = defaults.XxmiLauncherPath,
             GameLaunchArguments = defaults.GameLaunchArguments,

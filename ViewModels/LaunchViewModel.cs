@@ -27,6 +27,7 @@ public sealed partial class LaunchViewModel : ObservableObject
     [ObservableProperty] private string xxmiLauncherPath = "";
     [ObservableProperty] private string modsDirectory = "";
     [ObservableProperty] private GameLaunchMode mode;
+    [ObservableProperty] private string alternateGamePath = "";
     [ObservableProperty] private GameChannel targetChannel;
     [ObservableProperty] private GameChannelStatus channelStatus = new(null, null, false, "");
     [ObservableProperty] private string channelOperation = "";
@@ -58,6 +59,7 @@ public sealed partial class LaunchViewModel : ObservableObject
         xxmiArguments = config.XxmiLaunchArguments ?? [];
         var settings = config.Launch ?? new LaunchSettings();
 
+        AlternateGamePath = config.AlternateGamePath ?? "";
         GameExecutablePath = config.GameExecutablePath ?? "";
         XxmiLauncherPath = config.XxmiLauncherPath ?? "";
         ModsDirectory = settings.ModsDirectory ?? "";
@@ -226,6 +228,39 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private void SwapClient()
+    {
+        try
+        {
+            if (WorkingWithChannel || launcher.IsGameRunning())
+                throw new InvalidOperationException("请先退出游戏并等待渠道操作完成。");
+            var snapshot = Snapshot();
+            var current = channels.Inspect(snapshot.GameExecutablePath);
+            var next = channels.Inspect(snapshot.AlternateGamePath);
+            if (current.NeedsRecovery || next.NeedsRecovery)
+                throw new InvalidOperationException("请先恢复未完成的渠道切换。");
+            if (current.Channel is null || next.Channel is null)
+                throw new InvalidOperationException(current.Channel is null ? current.Detail : next.Detail);
+            if ((current.Channel == GameChannel.International) == (next.Channel == GameChannel.International))
+                throw new InvalidOperationException("请选择一套国服和一套国际服安装目录。");
+            var swapped = snapshot with
+            {
+                GameExecutablePath = snapshot.AlternateGamePath,
+                AlternateGamePath = snapshot.GameExecutablePath,
+                Launch = snapshot.Launch with { Mode = GameLaunchMode.Official, TargetChannel = GameChannel.Current }
+            };
+            launcher.BuildCommand(swapped);
+            Persist(swapped);
+            ApplySavedSettings(swapped);
+            LaunchStatus = $"已切换至{GameChannelStatus.DisplayName(next.Channel.Value)}，使用纯净启动。";
+        }
+        catch (Exception error) when (IsOperationError(error))
+        {
+            LaunchStatus = DescribeError(error);
+        }
+    }
+
     private bool CanStartGame() => !WorkingWithChannel;
 
     [RelayCommand(CanExecute = nameof(CanStartGame))]
@@ -236,6 +271,9 @@ public sealed partial class LaunchViewModel : ObservableObject
         {
             var command = launcher.BuildCommand(snapshot);
             var target = snapshot.Launch.TargetChannel;
+            if (channels.Inspect(snapshot.GameExecutablePath).Channel == GameChannel.International &&
+                (snapshot.Launch.Mode != GameLaunchMode.Official || target != GameChannel.Current))
+                throw new InvalidOperationException("国际服独立客户端请使用纯净启动和当前渠道。");
             if (snapshot.Launch.Mode == GameLaunchMode.Xxmi && target != GameChannel.Current)
             {
                 throw new InvalidOperationException("XXMI 按自己的游戏路径启动。请先「仅切换」，再把渠道设为「按当前渠道启动」。");
@@ -264,7 +302,7 @@ public sealed partial class LaunchViewModel : ObservableObject
     }
 
     private bool CanSwitchChannel() => !WorkingWithChannel && !ChannelStatus.NeedsRecovery &&
-        ChannelStatus.Channel is { } current && TargetChannel != GameChannel.Current && current != TargetChannel;
+        ChannelStatus.Channel is { } current && current != GameChannel.International && TargetChannel != GameChannel.Current && current != TargetChannel;
 
     [RelayCommand(CanExecute = nameof(CanSwitchChannel))]
     private async Task SwitchChannelAsync()
@@ -418,6 +456,7 @@ public sealed partial class LaunchViewModel : ObservableObject
 
     private AppConfig Snapshot() => new()
     {
+        AlternateGamePath = AlternateGamePath.Trim(),
         GameExecutablePath = GameExecutablePath.Trim(),
         XxmiLauncherPath = XxmiLauncherPath.Trim(),
         GameLaunchArguments = gameArguments,
@@ -439,6 +478,7 @@ public sealed partial class LaunchViewModel : ObservableObject
     {
         configs.Save(configs.Load() with
         {
+            AlternateGamePath = snapshot.AlternateGamePath,
             GameExecutablePath = snapshot.GameExecutablePath,
             XxmiLauncherPath = snapshot.XxmiLauncherPath,
             Launch = snapshot.Launch

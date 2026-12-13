@@ -19,7 +19,7 @@ dotnet run --no-build
 
 ## 首页和外观
 
-新版界面已接入正式项目。首页卡片读取已有的启动配置、游戏运行状态、本地账号档案、调频档案和本次运行的便笺数据。成就、代理人、仓库、养成、挑战、图鉴、插件、通行证和反馈目前展示本地样例。侧栏使用《绝区零》图标，账号管理与设置使用通用图标。标题栏可切换主题并搜索入口。
+新版界面已接入正式项目。首页卡片读取已有的启动配置、游戏运行状态、本地账号档案、调频档案和本次运行的便笺数据。「我的代理人」从官方战绩读取。成就、仓库、养成、挑战、三类图鉴和反馈继续使用本地样例。通行证和插件已从侧栏及搜索隐藏，保留原页面代码和未注册的第三方插件市场接口。内置组件不计入插件。侧栏使用《绝区零》图标，账号管理与设置使用通用图标。标题栏可切换主题并搜索入口。
 
 主要样式见 `Themes/Shell.xaml` 和 `Themes/Toolkit.xaml`。公告使用国服官方快照，角色、音擎及道具图标随应用离线加载。爱丽丝头像和横幅的生成记录，以及公告封面、游戏图标的来源分别见素材说明。 [主题素材](Assets/README.md) · [游戏素材来源](Assets/GameMedia/README.md)
 
@@ -45,11 +45,11 @@ dotnet run --no-build
 
 「总览」默认并排显示独家、音擎和常驻频段，可展开全部六个频段。历史和出货明细沿用本地 UID 档案。已收录角色和物品优先显示本地图标。以 `≥` 标记只能确认下限的抽数，平均 S 间隔仅计两个已确认 S 级之间、且中间稀有度完整的区间。 [胡桃重制版祈愿记录](https://snaphutaorp.org/zh/features/wish-export)
 
-1. **米游社战绩逐抽**。在「账号管理」登录米游社并绑定国服角色，回到「调频记录」选择角色并点击「同步米游社逐抽」。沿用本地 DPAPI 保护的 Cookie，通过国服 `gacha_record` 读取服务端仍提供的逐抽历史。`x-rpc-app_version` 沿用实时便笺的国服高级接口参数，留空时不发送。战绩功能上线时公布的范围为六个月，实际返回范围由米游社决定。 [Starward 接口](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs) · [战绩功能公告](https://news.17173.com/content/11282025/214542731.shtml)
+1. **米游社战绩逐抽**。在「账号管理」登录米游社并绑定国服角色，回到「调频记录」选择角色并点击「同步米游社逐抽」。沿用本地 DPAPI 保护的 Cookie，通过国服 `gacha_record` 读取服务端仍提供的逐抽历史。`x-rpc-app_version` 沿用实时便笺的国服高级接口参数，留空时采用与便笺一致的参考版本。战绩功能上线时公布的范围为六个月，实际返回范围由米游社决定。 [Starward 接口](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs) · [战绩功能公告](https://news.17173.com/content/11282025/214542731.shtml)
 2. **米游社长期统计**。点击「读取长期统计」，查看官方调频工具提供的跨版本总抽数、垫抽、距保底最多还需的抽数和 S 级明细。长期统计在本次运行中查看。A、B 级逐抽明细需使用战绩、游戏记录或已有 UIGF 档案。 [《绝区零》官方工具公告](https://zzz.mihoyo.com/news/167401) · [MOPELotus 接口参考](https://github.com/MOPELotus/Lotus-ReFactor/blob/main/services/zzzGacha/tuningStats.js)
-3. **游戏缓存或手动链接**。在游戏内打开调频历史后点击「同步游戏缓存」。工具从已保存的游戏路径定位最新的 `ZenlessZoneZero_Data\webCaches\…\Cache\Cache_Data\data_2`，复制到临时文件后只读解析。缓存被独占时可关闭游戏后重试，也可在「米游社账号与手动链接」粘贴游戏生成的完整链接。
+3. **游戏缓存或手动链接**。在游戏内打开调频历史后点击「同步游戏缓存」。工具从已保存的游戏路径定位最新的 `ZenlessZoneZero_Data\webCaches\…\Cache\Cache_Data\data_2`，复制到临时文件后只读解析。缓存被独占时可关闭游戏后重试，也可在「手动链接」粘贴游戏生成的完整链接。
 
-逐抽同步按频段分页，同一来源的相邻请求间隔约 425 毫秒。每个 UID 的逐抽档案独立保存在 `%LocalAppData%\ZZZToolkit\Gacha\<UID>.json`，按记录 `id` 去重。Cookie、调频链接和 `authkey` 不写入档案、导出文件或项目日志。
+逐抽同步按频段分页，同一来源的相邻请求间隔约 425 毫秒。每个 UID 的逐抽档案独立保存在 `%LocalAppData%\ZZZToolkit\Gacha\<UID>.json`，按 UID 和数字记录 ID 去重。同 ID、物品和频段相符时保留原时间并补齐缺失字段，物品或频段冲突时保留原记录、显示冲突数量并继续合并其他新记录。同秒不同 ID 的十连会分别保留。参考 [Starward 的绝区零写入实现](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward/Features/Gacha/ZZZGachaService.cs#L322)。Cookie、调频链接和 `authkey` 不写入档案、导出文件或项目日志。
 
 ### UIGF v4 交换格式
 
@@ -64,10 +64,16 @@ dotnet run --no-build
 
 `gacha_type` 对应常驻 `1`、独家 `2`、音擎 `3`、邦布 `5`。`time` 使用对应 `timezone` 的 `yyyy-MM-dd HH:mm:ss` 本地时间格式，`id` 为 1 至 19 位数字串。缺失的可选稀有度不补造；统计面板会显示未知稀有度的记录数。 [UIGF v4.2 规范及 JSON Schema](https://uigf.org/zh/standards/uigf.html) · [UIGF 在线格式校验器](https://schema.uigf.org/)
 
+## 我的代理人和图鉴
+
+在「账号管理」绑定米游社或 HoYoLAB，打开「我的代理人」，选择 UID 并点「同步战绩」。通过官方活动接口 `avatar/basic` 加载当前账号已拥有的代理人，支持属性、稀有度、特性、阵营和关键词筛选。角色信息在内存中显示，切换账号后清空。图片优先从本地素材按名称和 ID 匹配，缺图时使用占位图标。参考 MIT 项目 genshin.py 的[请求路径](https://github.com/seriaati/genshin.py/blob/e5b25630a75e0125413ffe528020f1c0d1feb338/genshin/client/components/chronicle/zzz.py#L195)及[角色字段](https://github.com/seriaati/genshin.py/blob/e5b25630a75e0125413ffe528020f1c0d1feb338/genshin/models/zzz/character.py#L56)。
+
+「数据」内的代理人、音擎和敌人图鉴共享自适应目录及详情，支持多关键词过滤、重置和窄屏上下布局。图鉴样例独立于已拥有的代理人。
+
 ## 实时便笺
 
 1. 在「账号管理」绑定米游社或 HoYoLAB 角色，再在便笺页的角色下拉框选择。便笺会在打开页面时读取最新绑定和默认角色。
-2. 在「高级接口参数」选择区服，保存与所选接口匹配的 `x-rpc-app_version`、`x-rpc-client_type` 及签名参数。三个参数字段初始为空。DS2 对最终查询串计算 `MD5(salt=…&t=…&r=…&b=&q=…)`，界面还支持简单 DS 或按接口需要选择不发送 DS。
+2. 默认活动接口无需填写 Salt 或 Client Type。已有自定义参数可在「高级选项」选中区服，点「恢复自动参数」。App 版本留空时使用 [Starward 参考快照](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward.Core/GameRecord/GameRecordClientBase.cs#L33) 的国服 2.119.2 或国际服 4.24.0，可自行覆盖。上游可能变更。DS2 对最终查询串计算 `MD5(salt=…&t=…&r=…&b=&q=…)`，界面还支持简单 DS 或按接口需要选择不发送 DS。
 3. 点击「刷新便笺」获取电量、刮刮卡、录像店、活跃度和周赏金。原始 `retcode`、`message` 和 HTTP 状态显示在同一页。遇到人机验证时打开「账号管理」中的官方站点，按网页提示完成，再返回手动刷新。
 4. 本地计时器每秒根据已读取的便笺推算电量，切换页面后仍会计时。启动工具箱后先刷新或加载数据，才能收到阈值提醒。游戏内消耗电量后再刷新可校正读数。 [电量恢复规则](https://www.icy-veins.com/zenless-zone-zero/battery-charge)
 
@@ -78,7 +84,7 @@ dotnet run --no-build
 | 米游社 | `https://api-takumi-record.mihoyo.com/event/game_record_zzz/api/zzz/note` | `https://api-takumi.mihoyo.com/game_record/app/zzz/api/note` |
 | HoYoLAB | `https://sg-act-public-api.hoyolab.com/event/game_record_zzz/api/zzz/note` | `https://bbs-api-os.hoyolab.com/game_record/app/zzz/api/note` |
 
-验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载 Mock 测试数据」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
+验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载样例便笺」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
 
 ## 米游社与 HoYoLAB 账号
 
@@ -87,6 +93,14 @@ dotnet run --no-build
 3. 服务端要求验证时，可在登录窗口使用「打开官方战绩验证」并按官方页面提示操作。完成人机验证后手动读取角色，或返回便笺、调频页刷新。 [胡桃重制版 1034 说明](https://snaphutaorp.org/zh/advanced/exceptions#状态-1034-验证失败)
 
 登录窗口使用独立的 WebView2 隐私会话。手机号、短信验证码与人工验证输入由站点页面处理。确认绑定时，工具箱仅保存所需站点 Cookie 的 Windows DPAPI `CurrentUser` 加密值，沿用已有角色绑定数据。 [WebView2 隐私会话](https://learn.microsoft.com/dotnet/api/microsoft.web.webview2.core.corewebview2controlleroptions.isinprivatemodeenabled)
+
+## 切换国服与国际服
+
+在「游戏启动」选择另一套已安装的官方客户端，关掉游戏，点「切换国服 / 国际服」。工具检查两个目录的配置和待恢复状态，交换并保存路径，恢复纯净启动和当前渠道。再点一次可切回。国际服需在 `config.ini` 的 General 节明确标有 `game_biz=nap_global`。参考 [Starward GameBiz](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward.Core/GameBiz.cs)。未识别时会阻止切换，请勿手改配置。国际服不参与国服 SDK 切换。此功能不下载客户端，也不转换账号或进度。
+
+## 设置与账号迁移
+
+在设置页使用「导出设置与账号」生成可跨设备导入的 JSON，再用「导入并合并」。迁移主题、模式、分辨率、无边框、电量提醒、本地账号档案与社区角色绑定。同一档案 ID 会更新，其他档案保留。按区服、服务器和 UID 合并绑定，保留目标设备已有登录状态。新角色需在「账号管理」重新登录。文件包含备注和 UID，请私下保存。登录凭证、签名参数、路径、任意启动参数和调频数据均不迁移。调频请使用 UIGF。「导出启动设置」仅供查看本机参数，无法作为迁移包导入。
 
 ## 本地账号档案与启动设置
 
@@ -128,3 +142,9 @@ dotnet run --no-build
 爱丽丝工具箱的功能代码为独立实现，按本仓库的 [MIT 许可证](LICENSE) 发布。外部工具及参考项目由各自作者维护，仓库通过上述链接标注其用途和许可。
 
 项目独立于游戏官方。开发约束见 [AGENTS.md](AGENTS.md)。
+
+## 成就调研与离线验收
+
+[成就方案调研](ACHIEVEMENTS.md)记录了黎愔成就、扫描器和 Android 离线工具的许可与数据格式。本轮仅调研，未引入上述项目的代码和数据库。
+
+在 Windows 上执行 `dotnet run --project Tests -c Release`。检查程序使用模拟 HTTP 响应、内存配置、测试目录内的假客户端和 WPF 布局，不使用真实账号或启动游戏。

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
     <OutputType>WinExe</OutputType>
     <AssemblyTitle>爱丽丝工具箱</AssemblyTitle>
     <Product>爱丽丝工具箱</Product>
@@ -11,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AliceToolkit.Checks" />
     <!-- Version 为可还原的版本基线，升级时替换为验证通过的具体版本号。 -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />

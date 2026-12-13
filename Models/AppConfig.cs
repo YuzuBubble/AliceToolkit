@@ -8,6 +8,7 @@ public enum AppTheme
 
 public sealed record AppConfig
 {
+    public string AlternateGamePath { get; init; } = "";
     public string GameExecutablePath { get; init; } = string.Empty;
     public string XxmiLauncherPath { get; init; } = string.Empty;
     public string[] GameLaunchArguments { get; init; } = [];

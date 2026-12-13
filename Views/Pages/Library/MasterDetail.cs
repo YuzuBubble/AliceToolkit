@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -33,40 +34,85 @@ internal sealed class WikiSpec<T>
     public string? InitialId { get; init; }
 }
 
-/// <summary>胡桃式资料页：顶部紧凑筛选工具栏、左侧可筛选列表、右侧资料详情。</summary>
 internal static class MasterDetail
 {
-    public static FrameworkElement Build<T>(WikiSpec<T> spec) where T : class
+    public static FrameworkElement Build<T>(WikiSpec<T> spec) where T : class =>
+        BuildCore(spec, false, null, null);
+
+    internal static FrameworkElement BuildGallery<T>(WikiSpec<T> spec,
+        FrameworkElement overview, string? emptyMessage) where T : class =>
+        BuildCore(spec, true, overview, emptyMessage);
+
+    private static FrameworkElement BuildCore<T>(WikiSpec<T> spec, bool gallery,
+        FrameworkElement? overview, string? emptyMessage) where T : class
     {
         var handle = new WikiHandle();
+        var selections = spec.Filters.Select(f => f.Options.FirstOrDefault() ?? "").ToArray();
+        var combos = new List<ComboBox>();
         string query = "";
-        var selections = spec.Filters.Select(f => f.Options[0]).ToArray();
-        int sortIndex = 0;
-        bool favoritesOnly = false;
         string? forcedId = spec.InitialId;
+        int sortIndex = 0;
+        bool favoritesOnly = false, updating = true;
+        CheckBox? favoriteBox = null;
+        ComboBox? sortBox = null;
 
         var list = new ListBox
         {
-            BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
-            Padding = new Thickness(6, 2, 6, 8),
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(5, 2, 5, 10),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            SelectionMode = SelectionMode.Single
         };
+        AutomationProperties.SetName(list, spec.Title);
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
-        var count = UiKit.Muted("");
-        var detailHost = new ContentControl { Focusable = false };
+        ScrollViewer.SetVerticalScrollBarVisibility(list, ScrollBarVisibility.Auto);
+        ScrollViewer.SetCanContentScroll(list, !gallery);
 
-        // 工具栏
+        if (gallery)
+        {
+            var factory = new FrameworkElementFactory(typeof(WrapPanel));
+            factory.SetValue(WrapPanel.OrientationProperty, Orientation.Horizontal);
+            list.ItemsPanel = new ItemsPanelTemplate(factory);
+            list.SizeChanged += (_, _) => ResizeCards();
+        }
+        else
+        {
+            VirtualizingPanel.SetIsVirtualizing(list, true);
+            VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
+        }
+
+        var count = UiKit.Muted("");
+        count.VerticalAlignment = VerticalAlignment.Center;
+        var detail = new ContentControl
+        {
+            Focusable = false,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch
+        };
+
         var tools = new List<UIElement>();
-        var search = UiKit.Search(spec.SearchPlaceholder, t => { query = t.Trim(); Refresh(); }, 200);
+        Wpf.Ui.Controls.Button? reset = null;
+        var search = UiKit.Search(spec.SearchPlaceholder, text =>
+        {
+            query = text.Trim();
+            Refresh();
+        }, gallery ? 218 : 204);
+        AutomationProperties.SetName(search, spec.SearchPlaceholder);
         tools.Add(search);
 
-        var combos = new List<ComboBox>();
         for (int i = 0; i < spec.Filters.Count; i++)
         {
             int index = i;
-            var f = spec.Filters[i];
-            var combo = UiKit.Combo(f.Options, 0, v => { selections[index] = v; Refresh(); }, 118);
-            combo.ToolTip = f.Label;
+            var filter = spec.Filters[i];
+            if (filter.Options.Length == 0) continue;
+            var combo = UiKit.Combo(filter.Options, 0, value =>
+            {
+                selections[index] = value;
+                Refresh();
+            }, filter.Label.Contains("阵营") ? 144 : 116);
+            combo.ToolTip = filter.Label;
+            AutomationProperties.SetName(combo, filter.Label);
             combos.Add(combo);
             tools.Add(combo);
         }
@@ -74,90 +120,212 @@ internal static class MasterDetail
         if (spec.Sorts.Count > 0)
         {
             var labels = spec.Sorts.Select(s => s.Label).ToList();
-            tools.Add(UiKit.Combo(labels, 0, v => { sortIndex = Math.Max(0, labels.IndexOf(v)); Refresh(); }, 118));
+            sortBox = UiKit.Combo(labels, 0, value =>
+            {
+                sortIndex = Math.Max(0, labels.IndexOf(value));
+                Refresh();
+            }, 140);
+            sortBox.ToolTip = "排序方式";
+            AutomationProperties.SetName(sortBox, "排序方式");
+            tools.Add(sortBox);
         }
 
-        CheckBox? favBox = null;
         if (spec.Favorite != null)
         {
-            var fb = new CheckBox { Content = "仅收藏", VerticalAlignment = VerticalAlignment.Center };
-            fb.Click += (_, _) => { favoritesOnly = fb.IsChecked == true; Refresh(); };
-            favBox = fb;
-            tools.Add(fb);
+            favoriteBox = new CheckBox
+            {
+                Content = "仅收藏",
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(4, 0, 4, 0)
+            };
+            favoriteBox.Click += (_, _) =>
+            {
+                favoritesOnly = favoriteBox.IsChecked == true;
+                Refresh();
+            };
+            tools.Add(favoriteBox);
         }
 
-        handle.Refresh = Refresh;
-        handle.Select = id =>
-        {
-            foreach (var c in combos) c.SelectedIndex = 0;
-            search.Text = "";
-            if (favBox != null) favBox.IsChecked = false;
-            favoritesOnly = false;
-            forcedId = id;
-            Refresh();
-        };
+        reset = UiKit.Btn("重置", null, () => Reset(null, true));
+        reset.ToolTip = "清除搜索和筛选，恢复默认排序";
+        tools.Add(reset);
 
-        // 左侧列表
+        var heading = UiKit.Heading(gallery ? "代理人列表" : "图鉴目录", 14);
+        var header = UiKit.Columns((UiKit.Star(), heading), (UiKit.AutoLen, count));
+        header.Margin = new Thickness(15, 12, 15, 9);
+
         var left = new Grid();
         left.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         left.RowDefinitions.Add(new RowDefinition { Height = UiKit.Star() });
-        var head = new DockPanel { Margin = new Thickness(14, 10, 14, 6) };
-        head.Children.Add(count);
-        Grid.SetRow(head, 0);
+        left.Children.Add(header);
         Grid.SetRow(list, 1);
-        left.Children.Add(head);
         left.Children.Add(list);
 
-        var leftBorder = new Border { Width = 296, BorderThickness = new Thickness(0, 0, 1, 0), Child = left };
-        leftBorder.SetResourceReference(Border.BackgroundProperty, UiKit.SurfaceKey);
-        leftBorder.SetResourceReference(Border.BorderBrushProperty, UiKit.StrokeKey);
+        var panel = new Border
+        {
+            Child = left,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Margin = new Thickness(10, 0, 4, 10)
+        };
+        panel.SetResourceReference(Border.BackgroundProperty, UiKit.SurfaceKey);
+        panel.SetResourceReference(Border.BorderBrushProperty, UiKit.StrokeKey);
 
-        var body = UiKit.Columns((UiKit.AutoLen, leftBorder), (UiKit.Star(), detailHost));
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition());
+        body.ColumnDefinitions.Add(new ColumnDefinition());
+        body.RowDefinitions.Add(new RowDefinition());
+        body.RowDefinitions.Add(new RowDefinition());
+        body.Children.Add(panel);
+        body.Children.Add(detail);
+        body.SizeChanged += (_, _) => Layout();
+        body.Loaded += (_, _) => Layout();
+
+        var root = new DockPanel { LastChildFill = true };
+        if (overview != null)
+        {
+            DockPanel.SetDock(overview, Dock.Top);
+            root.Children.Add(overview);
+        }
+        root.Children.Add(body);
+
+        handle.Refresh = Refresh;
+        handle.Select = id => Reset(id, false);
+        list.SelectionChanged += OnSelectionChanged;
+        updating = false;
+        Layout();
         Refresh();
-        return UiKit.Shell(spec.Title, spec.Subtitle, tools, body);
+        var toolbar = new WrapPanel { Margin = new Thickness(10, 6, 10, 6) };
+        if (!gallery) toolbar.Children.Add(UiKit.HStack(10, UiKit.Heading(spec.Title), UiKit.Muted(spec.Subtitle)));
+        foreach (var tool in tools)
+        {
+            if (tool is FrameworkElement element) element.Margin = new Thickness(6, 3, 0, 3);
+            toolbar.Children.Add(tool);
+        }
+        DockPanel.SetDock(toolbar, Dock.Top);
+        root.Children.Insert(0, toolbar);
+        return root;
+
+        void Layout()
+        {
+            double width = body.ActualWidth;
+            bool narrow = width > 0 && width < (gallery ? 740 : 660);
+            body.ColumnDefinitions[0].Width = narrow || gallery
+                ? UiKit.Star() : UiKit.Px(Math.Clamp(width * .32, 262, 350));
+            body.ColumnDefinitions[1].Width = narrow ? UiKit.Px(0)
+                : gallery ? UiKit.Px(Math.Clamp(width * .34, 300, 390)) : UiKit.Star();
+            body.RowDefinitions[0].Height = narrow ? UiKit.Star(1.05) : UiKit.Star();
+            body.RowDefinitions[1].Height = narrow ? UiKit.Star() : UiKit.Px(0);
+            Grid.SetColumn(detail, narrow ? 0 : 1);
+            Grid.SetRow(detail, narrow ? 1 : 0);
+            panel.Margin = new Thickness(10, overview == null ? 8 : 0, narrow ? 10 : 4, 8);
+        }
+
+        void ResizeCards()
+        {
+            if (!gallery || list.ActualWidth < 1) return;
+            double available = Math.Max(1, list.ActualWidth - 32);
+            int columns = Math.Max(1, (int)(available / 158));
+            double width = Math.Floor(available / columns);
+            foreach (ListBoxItem item in list.Items)
+                item.Width = width;
+        }
+
+        void Reset(string? id, bool resetSort)
+        {
+            updating = true;
+            try
+            {
+                query = "";
+                search.Text = "";
+                foreach (var combo in combos) combo.SelectedIndex = 0;
+                for (int i = 0; i < selections.Length; i++)
+                    selections[i] = spec.Filters[i].Options.FirstOrDefault() ?? "";
+                if (favoriteBox != null) favoriteBox.IsChecked = false;
+                favoritesOnly = false;
+                if (resetSort && sortBox != null)
+                {
+                    sortIndex = 0;
+                    sortBox.SelectedIndex = 0;
+                }
+                forcedId = id;
+            }
+            finally { updating = false; }
+            Refresh();
+        }
+
+        void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!updating && ReferenceEquals(e.OriginalSource, list)) ShowDetail();
+        }
 
         void ShowDetail()
         {
-            detailHost.Content = list.SelectedItem is ListBoxItem { Tag: T item }
+            detail.Content = list.SelectedItem is ListBoxItem { Tag: T item }
                 ? UiKit.Scroll(spec.Detail(item, handle))
-                : UiKit.Empty("没有符合条件的条目，试试调整搜索或筛选。");
+                : UiKit.Empty(emptyMessage ?? "没有符合条件的条目，请调整搜索或筛选条件。");
         }
-
-        void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => ShowDetail();
 
         void Refresh()
         {
-            string? keep = forcedId ?? (list.SelectedItem is ListBoxItem { Tag: T current } ? spec.Id(current) : null);
-            forcedId = null;
-
-            IEnumerable<T> q = spec.Source;
-            if (query.Length > 0)
-                q = q.Where(x => spec.SearchText(x).Contains(query, StringComparison.OrdinalIgnoreCase));
-            for (int i = 0; i < spec.Filters.Count; i++)
+            if (updating) return;
+            updating = true;
+            try
             {
-                var f = spec.Filters[i];
-                var sel = selections[i];
-                if (sel != f.Options[0]) q = q.Where(x => f.Match(x, sel));
-            }
-            if (favoritesOnly && spec.Favorite != null) q = q.Where(spec.Favorite);
-            if (spec.Sorts.Count > 0) q = spec.Sorts[sortIndex].Apply(q);
-            var items = q.ToList();
+                string? keep = forcedId ??
+                    (list.SelectedItem is ListBoxItem { Tag: T old } ? spec.Id(old) : null);
+                forcedId = null;
+                IEnumerable<T> result = spec.Source;
+                var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length > 0)
+                    result = result.Where(x => words.All(word =>
+                        spec.SearchText(x).Contains(word, StringComparison.OrdinalIgnoreCase)));
 
-            list.SelectionChanged -= OnSelectionChanged;
-            list.Items.Clear();
-            ListBoxItem? toSelect = null;
-            foreach (var x in items)
-            {
-                var li = new ListBoxItem { Content = spec.ListItem(x), Tag = x, Padding = new Thickness(8, 6, 8, 6) };
-                list.Items.Add(li);
-                if (keep != null && spec.Id(x) == keep) toSelect = li;
-            }
-            list.SelectedItem = toSelect ?? (list.Items.Count > 0 ? list.Items[0] : null);
-            list.SelectionChanged += OnSelectionChanged;
+                int active = 0;
+                for (int i = 0; i < spec.Filters.Count; i++)
+                {
+                    var filter = spec.Filters[i];
+                    string value = selections[i];
+                    if (filter.Options.Length == 0 || value == filter.Options[0]) continue;
+                    result = result.Where(x => filter.Match(x, value));
+                    active++;
+                }
 
-            count.Text = $"共 {items.Count} / {spec.Source.Count} 项";
+                if (favoritesOnly && spec.Favorite != null)
+                    result = result.Where(spec.Favorite);
+                if (spec.Sorts.Count > 0)
+                    result = spec.Sorts[sortIndex].Apply(result);
+
+                var items = result.ToList();
+                list.Items.Clear();
+                ListBoxItem? selected = null;
+                foreach (var item in items)
+                {
+                    var row = new ListBoxItem
+                    {
+                        Content = spec.ListItem(item),
+                        Tag = item,
+                        Padding = gallery ? new Thickness(4) : new Thickness(9, 7, 9, 7),
+                        HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                        VerticalContentAlignment = VerticalAlignment.Stretch,
+                        ToolTip = gallery ? null : spec.SearchText(item)
+                    };
+                    AutomationProperties.SetName(row, spec.SearchText(item));
+                    list.Items.Add(row);
+                    if (keep != null && spec.Id(item) == keep) selected = row;
+                }
+
+                ResizeCards();
+                list.SelectedItem = selected ?? (list.Items.Count > 0 ? list.Items[0] : null);
+                count.Text = $"{items.Count} / {spec.Source.Count} 项";
+                count.ToolTip = $"当前显示 {items.Count} 项，共 {spec.Source.Count} 项";
+                if (reset != null) reset.IsEnabled = query.Length > 0 || active > 0 || favoritesOnly || sortIndex != 0;
+            }
+            finally { updating = false; }
+
             ShowDetail();
-            (list.SelectedItem as ListBoxItem)?.BringIntoView();
+            if (list.SelectedItem is ListBoxItem current)
+                list.ScrollIntoView(current);
         }
     }
 }

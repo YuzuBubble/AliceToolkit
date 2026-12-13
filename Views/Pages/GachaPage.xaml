@@ -85,16 +85,16 @@
                     </WrapPanel>
                     <TextBlock Text="{Binding Status}" Style="{StaticResource StatusCopy}" Margin="0,2,0,8"
                                AutomationProperties.LiveSetting="Polite" />
-                    <Expander Header="米游社账号与手动链接">
+                    <WrapPanel>
+                        <ComboBox ItemsSource="{Binding MiYouSheAccounts}" SelectedItem="{Binding SelectedMiYouSheAccount}"
+                                  DisplayMemberPath="DisplayName" MinWidth="195" Margin="0,0,8,6" IsEnabled="{Binding CanOperate}"
+                                  AutomationProperties.Name="米游社账号" />
+                        <ui:Button Content="设置米游社账号" Click="OpenMiYouSheAccounts"
+                                   IsEnabled="{Binding CanOperate}" Margin="0,0,0,6" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding MiYouSheAccountHint}" Style="{StaticResource SecondaryCopy}" Margin="0,0,0,10" />
+                    <Expander Header="手动链接">
                         <StackPanel Margin="0,8,0,0">
-                            <WrapPanel>
-                                <ComboBox ItemsSource="{Binding MiYouSheAccounts}" SelectedItem="{Binding SelectedMiYouSheAccount}"
-                                          DisplayMemberPath="DisplayName" MinWidth="195" Margin="0,0,8,6" IsEnabled="{Binding CanOperate}"
-                                          AutomationProperties.Name="米游社账号" />
-                                <ui:Button Content="设置米游社账号" Click="OpenMiYouSheAccounts"
-                                           IsEnabled="{Binding CanOperate}" Margin="0,0,0,6" />
-                            </WrapPanel>
-                            <TextBlock Text="{Binding MiYouSheAccountHint}" Style="{StaticResource SecondaryCopy}" Margin="0,0,0,10" />
                             <DockPanel IsEnabled="{Binding CanOperate}">
                                 <ui:Button Content="读取链接" DockPanel.Dock="Right" Click="SyncPastedUrl" Margin="8,0,0,0" />
                                 <PasswordBox x:Name="ManualUrl" Style="{StaticResource SecretInput}"
@@ -264,7 +264,7 @@
                                     <ui:Button Content="打开官方工具" Icon="{ui:SymbolIcon Open24}" Click="OpenOfficialTuning" Margin="0,0,6,6" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding OfficialStatus}" Style="{StaticResource SecondaryCopy}" AutomationProperties.LiveSetting="Polite" />
-                                <TextBlock Text="米游社提供跨版本汇总与 S 级明细。已保存的每一抽可在「逐抽记录」查看。"
+                                <TextBlock Text="长期统计只展示汇总和 S 级明细。点击上方「同步米游社逐抽」可按 UID 合并到本地档案。"
                                            Style="{StaticResource CaptionCopy}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>

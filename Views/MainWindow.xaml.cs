@@ -28,9 +28,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         new("home", "主页", "艾米莉安", SymbolRegular.Home24, 0),
 
-        new("passport", "绳网通行证", "绳网信用", SymbolRegular.PersonCircle24, 1),
         new("feedback", "反馈中心", "「彼佛斯」的回信", SymbolRegular.ChatBubblesQuestion24, 1),
-        new("plugins", "插件扩展", "邦布系统控件", SymbolRegular.PuzzlePiece24, 1),
 
         new("launch", "游戏启动", "原装母带", SymbolRegular.Rocket24, 2, "工具"),
         new("gacha", "调频记录", "加密母带", SymbolRegular.Sparkle24, 2, "工具"),
@@ -60,6 +58,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         ["home"] = typeof(DashboardPage),
         ["launch"] = typeof(LaunchPage),
         ["gacha"] = typeof(GachaPage),
+        ["agents"] = typeof(AgentsPage),
         ["notes"] = typeof(NotePage),
         ["accounts"] = typeof(AccountPage),
         ["settings"] = typeof(SettingsPage)

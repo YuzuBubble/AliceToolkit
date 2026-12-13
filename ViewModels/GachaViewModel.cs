@@ -67,7 +67,7 @@ public sealed partial class GachaViewModel(
         : [];
     public string MiYouSheAccountHint => MiYouSheAccounts.Count == 0
         ? "在「账号管理」绑定国服角色后，即可同步。"
-        : "使用所选账号已加密保存的米游社 Cookie。";
+        : "按所选米游社角色的 UID 合并。不同 UID 会分别保存。";
 
     public async Task InitializeAsync()
     {
@@ -250,7 +250,7 @@ public sealed partial class GachaViewModel(
         await RefreshUidsAsync(account.Uid);
         if (currentAccount is not null)
         {
-            Status = $"同步完成，新增 {result.AddedCount:N0} 条调频记录。";
+            Status = $"UID {account.Uid} 已合并，新增 {result.AddedCount:N0} 条，共 {currentAccount.List.Count:N0} 条。" + ConflictHint(result);
         }
     }
 
@@ -268,10 +268,10 @@ public sealed partial class GachaViewModel(
         {
             var accounts = await uigf.ReadAsync(path);
             var result = await history.MergeAsync(accounts);
-            await RefreshUidsAsync(result.Uids.FirstOrDefault());
+            await RefreshUidsAsync(result.Uids.Contains(SelectedUid) ? SelectedUid : result.Uids.FirstOrDefault());
             if (currentAccount is not null)
             {
-                Status = $"已合并 {result.Uids.Count} 个 UID，新增 {result.AddedCount} 条调频记录。";
+                Status = $"已合并 {result.Uids.Count} 个 UID，新增 {result.AddedCount} 条调频记录。" + ConflictHint(result);
             }
         }
         catch (Exception error) when (IsOperationError(error))
@@ -311,7 +311,12 @@ public sealed partial class GachaViewModel(
         }
     }
 
-    partial void OnSelectedUidChanged(string? value) => pendingSelection = LoadSelectionAsync(value);
+    partial void OnSelectedUidChanged(string? value)
+    {
+        if (value != null && MiYouSheAccounts.FirstOrDefault(role => role.Uid == value) is { } match)
+            SelectedMiYouSheAccount = match;
+        pendingSelection = LoadSelectionAsync(value);
+    }
     partial void OnSelectedPoolChanged(GachaPoolSummary? value) => OnPropertyChanged(nameof(SelectedRecords));
     partial void OnSummariesChanged(IReadOnlyList<GachaPoolSummary> value) => OnPropertyChanged(nameof(OverviewPools));
     partial void OnShowAllPoolsChanged(bool value) => OnPropertyChanged(nameof(OverviewPools));
@@ -340,6 +345,9 @@ public sealed partial class GachaViewModel(
         OnPropertyChanged(nameof(CanExport));
         OnPropertyChanged(nameof(CanSyncMiYouShe));
     }
+
+    private static string ConflictHint(GachaMergeResult result) => result.Conflicts == 0 ? "" :
+        $" 已保留 {result.Conflicts} 条同 ID 但频段或物品不同的原记录，请核对来源。";
 
     private async Task RefreshUidsAsync(string? target)
     {

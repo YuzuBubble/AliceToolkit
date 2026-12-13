@@ -38,13 +38,13 @@ internal sealed class GameChannelService : IGameChannelService
             var workspace = Open(executable);
             pending = workspace.IsPending;
             var config = GameChannelConfiguration.Read(workspace.ConfigPath);
-            if (!pending && config.Channel is { } channel)
+            if (!pending && config.Channel is { } channel && channel != GameChannel.International)
             {
                 EnsureChannelFilesPresent(workspace, channel);
             }
             var detail = pending ? "发现未完成的换服，请先恢复。" :
                 config.Channel is { } current ? $"当前客户端：{GameChannelStatus.DisplayName(current)} · {config.Version}" :
-                $"版本 {config.Version} 的客户端渠道无法识别，当前功能支持国服官服和 B 服。";
+                $"版本 {config.Version} 的客户端渠道无法识别，请核对官方安装目录和 game_biz。";
             return new(config.Channel, config.Version, pending, detail);
         }
         catch (Exception error) when (IsExpected(error))
@@ -83,7 +83,7 @@ internal sealed class GameChannelService : IGameChannelService
         }
         var configBytes = GameChannelConfiguration.ReadBytes(workspace.ConfigPath);
         var config = GameChannelConfiguration.Parse(configBytes);
-        if (config.Channel is not { } initial)
+        if (config.Channel is not { } initial || initial == GameChannel.International)
         {
             throw new InvalidDataException("当前安装不是可识别的国服官服或 B 服。");
         }

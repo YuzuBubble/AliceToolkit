@@ -34,6 +34,14 @@
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <TextBlock Text="客户端" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
+                                <TextBlock Text="{Binding GameExecutablePath}" TextWrapping="Wrap" Style="{StaticResource StatusCopy}" />
+                                <Label Content="另一套客户端 · 国服 / 国际服" Target="{Binding ElementName=AlternatePath}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="浏览" Click="BrowseAlternate" Style="{StaticResource OutlineButton}" Margin="6,0,0,0" />
+                                    <ui:TextBox x:Name="AlternatePath" PlaceholderText="选择另一套 ZenlessZoneZero.exe" Text="{Binding AlternateGamePath, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <Button Content="切换国服 / 国际服" Command="{Binding SwapClientCommand}" Style="{StaticResource OutlineButton}" Margin="0,8,0,4" />
+                                <TextBlock Text="切换并保存路径，恢复纯净启动。国际服需独立安装且配置标明 nap_global。" TextWrapping="Wrap" Style="{StaticResource StatusCopy}" />
                                 <Label Content="游戏渠道" Target="{Binding ElementName=ChannelPicker}" />
                                 <ComboBox x:Name="ChannelPicker" HorizontalAlignment="Stretch"
                                           SelectedValuePath="Tag" SelectedValue="{Binding TargetChannel}">

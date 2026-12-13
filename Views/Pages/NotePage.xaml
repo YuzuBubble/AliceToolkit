@@ -148,7 +148,7 @@
 
             <Expander Header="高级选项" IsEnabled="{Binding CanEdit}">
                 <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="按区服保存。请填写与对应接口匹配的当前参数。Mock 测试无需这些参数。"
+                    <TextBlock Text="默认使用活动接口，版本留空时采用参考值，无需填写 Client Type 或 Salt。恢复自动参数会清空所选区服的自定义值。"
                                Style="{StaticResource SecondaryCopy}" Margin="0,0,0,4" />
                     <controls:CardGrid MinimumColumnWidth="240" Spacing="12">
                         <StackPanel>
@@ -192,6 +192,7 @@
                     <WrapPanel Margin="0,14,0,0">
                         <ui:Button Content="保存高级参数" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0"
                                    Command="{Binding SaveAdvancedCommand}" />
+                        <ui:Button Content="恢复自动参数" Command="{Binding RestoreAutomaticCommand}" Margin="0,0,8,0" />
                         <ui:Button Content="加载样例便笺" Command="{Binding LoadMockCommand}" />
                     </WrapPanel>
                 </StackPanel>

@@ -41,7 +41,7 @@ public sealed record GachaPool(string Code, string Name, int PityLimit)
 }
 
 public sealed record GachaProgress(string Pool, int Page, int TotalPulls);
-public sealed record GachaMergeResult(IReadOnlyList<string> Uids, int AddedCount);
+public sealed record GachaMergeResult(IReadOnlyList<string> Uids, int AddedCount, int Conflicts = 0);
 public sealed record GachaSighting(string Time, string ItemName, int Pulls, bool IsComplete)
 {
     public string PullsDisplay => IsComplete ? $"{Pulls}" : $"≥ {Pulls}";

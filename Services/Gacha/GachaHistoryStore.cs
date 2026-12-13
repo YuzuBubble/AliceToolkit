@@ -69,6 +69,7 @@ public sealed class GachaHistoryStore : IGachaHistoryStore
         await using var lease = await AcquireWriteLeaseAsync(cancellationToken).ConfigureAwait(false);
         var updates = new List<GachaAccount>();
         var added = 0;
+        var conflicts = 0;
         foreach (var group in sources.GroupBy(source => GachaJson.NormalizeUid(source.Uid), StringComparer.Ordinal))
         {
             var existing = await LoadAsync(group.Key, cancellationToken).ConfigureAwait(false);
@@ -79,7 +80,8 @@ public sealed class GachaHistoryStore : IGachaHistoryStore
             var entries = new Dictionary<string, GachaPull>(StringComparer.Ordinal);
             foreach (var pull in current.List)
             {
-                MergePull(entries, pull);
+                if (!MergePull(entries, pull))
+                    throw new InvalidDataException($"已有档案存在冲突 ID {pull.Id}，请备份并核对原文件。");
             }
 
             var previousCount = entries.Count;
@@ -104,7 +106,7 @@ public sealed class GachaHistoryStore : IGachaHistoryStore
                         Time = DateTime.ParseExact(pull.Time, GachaJson.TimeFormat, CultureInfo.InvariantCulture)
                             .AddHours(delta).ToString(GachaJson.TimeFormat, CultureInfo.InvariantCulture)
                     };
-                    MergePull(entries, normalized);
+                    if (!MergePull(entries, normalized)) conflicts++;
                 }
             }
             var sorted = entries.Values.OrderBy(pull => pull.Time, StringComparer.Ordinal)
@@ -118,28 +120,30 @@ public sealed class GachaHistoryStore : IGachaHistoryStore
         {
             await GachaJson.WriteAtomicAsync(AccountPath(account.Uid), account, CancellationToken.None).ConfigureAwait(false);
         }
-        return new GachaMergeResult(updates.Select(account => account.Uid).ToArray(), added);
+        return new GachaMergeResult(updates.Select(account => account.Uid).ToArray(), added, conflicts);
     }
 
-    private static void MergePull(IDictionary<string, GachaPull> entries, GachaPull pull)
+    private static bool MergePull(IDictionary<string, GachaPull> entries, GachaPull pull)
     {
-        if (entries.TryGetValue(pull.Id, out var previous))
+        var key = GachaJson.NumericId(pull).ToString(CultureInfo.InvariantCulture);
+        if (entries.TryGetValue(key, out var previous))
         {
-            if (previous.GachaType != pull.GachaType || previous.ItemId != pull.ItemId || previous.Time != pull.Time)
+            if (previous.GachaType != pull.GachaType || previous.ItemId != pull.ItemId)
             {
-                throw new InvalidDataException($"记录 ID {pull.Id} 的频段、物品或时间冲突，未覆盖原档案。");
+                return false;
             }
 
-            pull = pull with
+            pull = previous with
             {
-                GachaId = pull.GachaId ?? previous.GachaId,
-                Count = pull.Count ?? previous.Count,
-                Name = pull.Name ?? previous.Name,
-                ItemType = pull.ItemType ?? previous.ItemType,
-                RankType = pull.RankType ?? previous.RankType
+                GachaId = string.IsNullOrWhiteSpace(previous.GachaId) ? pull.GachaId : previous.GachaId,
+                Count = string.IsNullOrWhiteSpace(previous.Count) ? pull.Count : previous.Count,
+                Name = string.IsNullOrWhiteSpace(previous.Name) ? pull.Name : previous.Name,
+                ItemType = string.IsNullOrWhiteSpace(previous.ItemType) ? pull.ItemType : previous.ItemType,
+                RankType = string.IsNullOrWhiteSpace(previous.RankType) ? pull.RankType : previous.RankType
             };
         }
-        entries[pull.Id] = pull;
+        entries[key] = pull;
+        return true;
     }
 
     private string AccountPath(string uid) => Path.Combine(directory, uid + ".json");

@@ -9,7 +9,7 @@ public static class LibraryPages
 {
     public static IReadOnlyList<string> Routes { get; } = new[]
     {
-        "agentWiki", "engineWiki", "enemyWiki", "plugins", "passport", "feedback",
+        "agentWiki", "engineWiki", "enemyWiki", "feedback",
     };
 
     public static FrameworkElement Create(string route, Action<string> navigate, Action<string> notify)

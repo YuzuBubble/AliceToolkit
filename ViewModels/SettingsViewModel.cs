@@ -11,6 +11,8 @@ namespace AliceToolkit.ViewModels;
 public sealed partial class SettingsViewModel(
     LaunchViewModel launch,
     ILaunchSettingsService settings,
+    ISettingsTransferService transfer,
+    NoteViewModel notes,
     IRuntimeLogService log) : ObservableObject
 {
     [ObservableProperty] private string status = "";
@@ -68,6 +70,30 @@ public sealed partial class SettingsViewModel(
         {
             Status = $"导出启动设置失败。{error.Message}";
             log.Write("导出启动设置失败", error);
+        }
+    }
+
+    public async Task TransferAsync(string path, bool import)
+    {
+        try
+        {
+            if (import)
+            {
+                var updated = transfer.Import(path);
+                launch.ApplySavedSettings(updated);
+                ThemeService.Apply(updated.Theme == Models.AppTheme.Dark);
+                notes.ReloadPreferences();
+                Status = "设置与账号已合并。新增社区角色请在账号管理重新登录。";
+            }
+            else
+            {
+                await transfer.ExportAsync(path);
+                Status = "已导出已保存的偏好与账号资料，请妥善保管 UID 和备注。";
+            }
+        }
+        catch (Exception error) when (IsExpectedError(error) || error is InvalidDataException)
+        {
+            Status = $"设置迁移失败。{error.Message}";
         }
     }
 

@@ -1,0 +1,19 @@
+<Page x:Class="AliceToolkit.Views.Pages.AgentsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="我的代理人" Foreground="{DynamicResource TextBrush}">
+    <DockPanel Margin="18,14">
+        <StackPanel DockPanel.Dock="Top">
+            <WrapPanel>
+                <TextBlock Text="我的代理人" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                <ComboBox Width="268" ItemsSource="{Binding Accounts}" DisplayMemberPath="DisplayName"
+                          SelectedItem="{Binding SelectedAccount}" Margin="0,0,8,0"/>
+                <ui:Button Content="同步战绩" Appearance="Primary" Command="{Binding SyncCommand}" Margin="0,0,8,0"/>
+                <ui:Button Content="账号管理" Click="OpenAccounts"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusCopy}" Margin="0,8" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <ContentControl x:Name="Gallery" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </DockPanel>
+</Page>

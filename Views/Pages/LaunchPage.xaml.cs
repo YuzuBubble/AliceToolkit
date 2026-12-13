@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using AliceToolkit.Models;
+using AliceToolkit.Helpers;
+using AliceToolkit.Services;
 using AliceToolkit.ViewModels;
 using Wpf.Ui.Controls;
 
@@ -15,6 +17,13 @@ public partial class LaunchPage : Page
         this.viewModel = viewModel;
         InitializeComponent();
         DataContext = viewModel;
+    }
+
+    private void BrowseAlternate(object sender, RoutedEventArgs e)
+    {
+        if (LaunchPathDialogs.PickExecutable(Window.GetWindow(this), "选择另一套客户端",
+            LauncherService.GameExecutableName, viewModel.AlternateGamePath) is { } path)
+            viewModel.AlternateGamePath = path;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

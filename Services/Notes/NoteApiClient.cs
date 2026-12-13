@@ -36,17 +36,7 @@ public sealed class NoteApiClient : INoteApiClient, IDisposable
 
     public async Task<NoteApiResult> FetchAsync(NoteAccount account, NoteApiParameters settings, CancellationToken cancellationToken)
     {
-        var options = NoteSettingsService.NormalizeParameters(settings);
-        if (options.AppVersion.Length == 0 || options.ClientType.Length == 0 ||
-            (options.SignatureMode != NoteSignatureMode.None && options.Salt.Length == 0))
-        {
-            throw new ArgumentException("请先在「高级接口参数」填写并保存 App 版本、Client Type，以及所选签名方式需要的 Salt。");
-        }
-
-        if (string.IsNullOrWhiteSpace(account.ProtectedCookie))
-        {
-            throw new ArgumentException("请先为当前账号保存 Cookie。");
-        }
+        var options = RecordDefaults.Resolve(account.Region, settings);
 
         using var request = BuildRequest(account, options);
         using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
@@ -76,7 +66,7 @@ public sealed class NoteApiClient : INoteApiClient, IDisposable
         }
     }
 
-    private HttpRequestMessage BuildRequest(NoteAccount account, NoteApiParameters options)
+    private HttpRequestMessage BuildRequest(NoteAccount account, NoteApiParameters options, bool agents = false)
     {
         var key = NoteSettingsService.NormalizeRole(account.Uid, account.ServerId);
         var endpoint = (account.Region, options.Endpoint) switch
@@ -87,6 +77,8 @@ public sealed class NoteApiClient : INoteApiClient, IDisposable
             (NoteRegion.Overseas, NoteEndpoint.App) => OverseasApp,
             _ => throw new ArgumentException("区服或便笺接口选项无效。")
         };
+        if (agents) endpoint = new Uri(new Uri(endpoint), "avatar/basic").AbsoluteUri;
+        if (string.IsNullOrWhiteSpace(account.ProtectedCookie)) throw new ArgumentException("请在账号管理重新登录并绑定该角色。");
         var cookie = NoteSettingsService.NormalizeCookie(protector.Unprotect(account.ProtectedCookie));
         var query = $"role_id={Uri.EscapeDataString(key.Uid)}&server={Uri.EscapeDataString(key.ServerId)}";
         var request = new HttpRequestMessage(HttpMethod.Get, endpoint + "?" + query);
@@ -94,13 +86,47 @@ public sealed class NoteApiClient : INoteApiClient, IDisposable
         request.Headers.Referrer = new Uri(account.Region == NoteRegion.Mainland
             ? "https://act.mihoyo.com/" : "https://act.hoyolab.com/");
         request.Headers.Add("x-rpc-app_version", options.AppVersion);
-        request.Headers.Add("x-rpc-client_type", options.ClientType);
+        if (options.ClientType.Length > 0) request.Headers.Add("x-rpc-client_type", options.ClientType);
+        request.Headers.Add("x-rpc-lang", "zh-cn");
+        request.Headers.Add("x-rpc-language", "zh-cn");
         request.Headers.TryAddWithoutValidation("Cookie", cookie);
         if (options.SignatureMode != NoteSignatureMode.None)
         {
             request.Headers.Add("DS", NoteDsSignature.Create(options.SignatureMode, options.Salt, query, clock.GetUtcNow()));
         }
         return request;
+    }
+
+    public async Task<IReadOnlyList<OwnedAgent>> FetchAgentsAsync(NoteAccount account, NoteApiParameters settings,
+        CancellationToken token)
+    {
+        var options = RecordDefaults.Resolve(account.Region, new NoteApiParameters { AppVersion = settings.AppVersion });
+        using var request = BuildRequest(account, options, agents: true);
+        using var response = await client.SendAsync(request, token).ConfigureAwait(false);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(token).ConfigureAwait(false));
+        var root = document.RootElement;
+        var code = ReadInt(root, "retcode");
+        if (!response.IsSuccessStatusCode || code != 0)
+            throw new InvalidOperationException($"HTTP {(int)response.StatusCode} · retcode {code?.ToString() ?? "缺失"} · {ReadText(root, "message")}。请核对绑定或在官方页面完成验证。");
+        var data = Property(root, "data");
+        if (Property(data, "uid") is { ValueKind: JsonValueKind.Number or JsonValueKind.String } uid && uid.ToString() != account.Uid)
+            throw new InvalidOperationException("战绩 UID 与当前角色不一致。");
+        var list = Property(data, "avatar_list");
+        if (list.ValueKind != JsonValueKind.Array) throw new InvalidOperationException("战绩未返回代理人列表，请检查战绩权限。");
+        return list.EnumerateArray().Select(row =>
+        {
+            var id = ReadInt(row, "id") ?? throw new JsonException("代理人 ID 缺失。");
+            return new OwnedAgent(id, ReadText(row, "name_mi18n") ?? ReadText(row, "full_name_mi18n") ?? $"#{id}",
+                ReadText(row, "rarity") ?? "—", ReadNonNegative(row, "level") ?? 0, ReadNonNegative(row, "rank") ?? 0,
+                ReadInt(row, "element_type") switch
+                {
+                    200 => "物理", 201 => "火", 202 => "冰", 203 => "电", 204 => "风", 205 => "以太", _ => "其他"
+                },
+                ReadInt(row, "avatar_profession") switch
+                {
+                    1 => "强攻", 2 => "击破", 3 => "异常", 4 => "支援", 5 => "防护", 6 => "命破", _ => "其他"
+                }, ReadText(row, "camp_name_mi18n") ?? "未知阵营");
+        }).DistinctBy(agent => agent.Id).ToArray();
     }
 
     private static NoteSnapshot ReadSnapshot(JsonElement data, DateTimeOffset capturedAt)

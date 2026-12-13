@@ -35,6 +35,17 @@
                     </StackPanel>
                 </Border>
 
+                <Border Style="{StaticResource ContentCard}">
+                    <StackPanel IsEnabled="{Binding Launch.CanEditChannel}">
+                        <TextBlock Text="设置与账号迁移" Style="{StaticResource SectionHeading}" />
+                        <TextBlock Text="可跨设备迁移主题、启动模式、分辨率、电量提醒、账号备注和角色绑定。JSON 包含 UID，不含登录凭证、设备路径、签名参数或调频历史。"
+                                   Style="{StaticResource StatusCopy}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                        <WrapPanel>
+                            <ui:Button Content="导出设置与账号" Click="ExportPortable" Margin="0,0,8,0"/>
+                            <ui:Button Content="导入并合并" Click="ImportPortable"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <controls:CardGrid MinimumColumnWidth="300" Spacing="{StaticResource ColumnSpacing}">
                     <Border Style="{StaticResource ColumnCard}">
                         <Expander Header="运行诊断">

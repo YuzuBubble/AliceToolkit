@@ -20,6 +20,7 @@ public interface INoteSettingsService
 
 public interface INoteApiClient
 {
+    Task<IReadOnlyList<OwnedAgent>> FetchAgentsAsync(NoteAccount account, NoteApiParameters settings, CancellationToken token);
     Task<NoteApiResult> FetchAsync(NoteAccount account, NoteApiParameters settings, CancellationToken cancellationToken);
 }
 

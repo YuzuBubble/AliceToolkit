@@ -31,7 +31,7 @@ public sealed record NoteAccount
     public string ProtectedCookie { get; init; } = "";
 
     [JsonIgnore]
-    public string DisplayName => $"{(Region == NoteRegion.Mainland ? "国服" : "国际服")} · {Uid} · {ServerId}";
+    public string DisplayName => $"{(Region == NoteRegion.Mainland ? "国服" : "国际服")} · {Uid} · {ServerId}" + (string.IsNullOrEmpty(ProtectedCookie) ? " · 待登录" : "");
 }
 
 public sealed record NoteApiParameters
@@ -39,7 +39,7 @@ public sealed record NoteApiParameters
     public string AppVersion { get; init; } = "";
     public string ClientType { get; init; } = "";
     public string Salt { get; init; } = "";
-    public NoteSignatureMode SignatureMode { get; init; }
+    public NoteSignatureMode SignatureMode { get; init; } = NoteSignatureMode.None;
     public NoteEndpoint Endpoint { get; init; }
 }
 

@@ -62,6 +62,12 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
     public bool CanRefresh => CanEdit && HasSelection;
     public bool RequiresSalt => SignatureMode != NoteSignatureMode.None;
 
+    internal void ReloadPreferences()
+    {
+        initialized = false;
+        Initialize();
+    }
+
     public void Initialize()
     {
         try
@@ -81,6 +87,13 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         {
             Status = ErrorText(error);
         }
+    }
+
+    [RelayCommand]
+    private void RestoreAutomatic()
+    {
+        LoadParameters(new NoteApiParameters());
+        SaveAdvanced();
     }
 
     [RelayCommand]
@@ -248,7 +261,8 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         AppVersion = parameters.AppVersion ?? "";
         ClientType = parameters.ClientType ?? "";
         Salt = parameters.Salt ?? "";
-        SignatureMode = parameters.SignatureMode;
+        SignatureMode = parameters.Endpoint == NoteEndpoint.Activity && parameters.SignatureMode == NoteSignatureMode.Ds2 &&
+            ClientType.Length == 0 && Salt.Length == 0 ? NoteSignatureMode.None : parameters.SignatureMode;
         Endpoint = parameters.Endpoint;
     }
 
