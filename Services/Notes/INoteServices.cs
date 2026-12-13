@@ -12,6 +12,7 @@ public interface INoteSettingsService
 {
     NoteSettings Load();
     NoteAccount SaveAccount(Guid? id, NoteRegion region, string uid, string serverId, string? cookie);
+    void SelectAccount(Guid id);
     void RemoveAccount(Guid id);
     void SaveParameters(NoteRegion region, NoteApiParameters parameters);
     void SaveReminder(NoteReminderSettings reminder);

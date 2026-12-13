@@ -1,13 +1,11 @@
 using System.Windows;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
-using Wpf.Ui;
 using Wpf.Ui.Abstractions;
-using Wpf.Ui.Appearance;
 using AliceToolkit.Helpers;
 using AliceToolkit.Models;
 using AliceToolkit.Services;
+using AliceToolkit.Services.Accounts;
 using AliceToolkit.Services.Channels;
 using AliceToolkit.Services.Gacha;
 using AliceToolkit.Services.Notes;
@@ -40,16 +38,18 @@ public partial class App : Application
                 .AddSingleton<IConfigService, ConfigService>()
                 .AddSingleton(runtimeLog)
                 .AddSingleton<IAccountProfileService, AccountProfileService>()
+                .AddSingleton<ICommunityRoleClient, CommunityRoleClient>()
                 .AddSingleton<IRegistryDiagnosticService, RegistryDiagnosticService>()
                 .AddSingleton<ILaunchSettingsService, LaunchSettingsService>()
                 .AddSingleton<INavigationViewPageProvider, NavigationPageProvider>()
-                .AddSingleton<INavigationService, NavigationService>()
+                .AddSingleton<PageNavigator>()
                 .AddSingleton<ILauncherService, LauncherService>()
                 .AddSingleton<OfficialChannelCatalog>()
                 .AddSingleton<IGameChannelService, GameChannelService>()
                 .AddSingleton<IModService, ModService>()
                 .AddSingleton<IGachaCacheReader, GachaCacheReader>()
                 .AddSingleton<IGachaApiClient, GachaApiClient>()
+                .AddSingleton<IMiYouSheGachaClient, MiYouSheGachaClient>()
                 .AddSingleton<IGachaHistoryStore, GachaHistoryStore>()
                 .AddSingleton<IUigfService, UigfService>()
                 .AddSingleton<INoteCookieProtector, DpapiNoteCookieProtector>()
@@ -61,6 +61,7 @@ public partial class App : Application
                 .AddSingleton<GachaViewModel>()
                 .AddSingleton<NoteViewModel>()
                 .AddSingleton<AccountViewModel>()
+                .AddSingleton<CommunityAccountsViewModel>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
@@ -73,9 +74,7 @@ public partial class App : Application
                 .BuildServiceProvider();
 
             var theme = services.GetRequiredService<MainWindowViewModel>().Config.Theme;
-            var applicationTheme = theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
-            ApplicationThemeManager.Apply(applicationTheme);
-            ApplicationAccentColorManager.Apply((Color)Resources["ToolkitAccentColor"], applicationTheme, false, false);
+            ThemeService.Apply(theme == AppTheme.Dark);
 
             MainWindow = services.GetRequiredService<MainWindow>();
             MainWindow.Show();

@@ -15,9 +15,15 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\*.png;Assets\AliceToolkit.ico" />
+    <Resource Include="Assets\GameMedia\GameMedia.json" Condition="Exists('Assets\GameMedia\GameMedia.json')" />
+    <Resource Include="Assets\GameMedia\icons\*.png;Assets\GameMedia\announcements\*.png;Assets\GameMedia\announcements\*.jpg;Assets\GameMedia\announcements\*.jpeg" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('Tools\XXMI\Resources\Bin\XXMI Launcher.exe')">
+    <Content Include="Tools\XXMI\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

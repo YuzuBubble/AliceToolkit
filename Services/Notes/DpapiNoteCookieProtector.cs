@@ -29,7 +29,7 @@ public sealed class DpapiNoteCookieProtector : INoteCookieProtector
         }
         catch (Exception error) when (error is FormatException or CryptographicException)
         {
-            throw new CryptographicException("无法用当前 Windows 用户解密 Cookie，请重新粘贴并保存。", error);
+            throw new CryptographicException("无法用当前 Windows 用户解密登录状态，请在「账号管理」重新绑定。", error);
         }
 
         try

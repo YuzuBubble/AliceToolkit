@@ -17,6 +17,8 @@ public static class GachaStatistics
         var sightings = new List<GachaSighting>();
         var observed = 0;
         var previousSConfirmed = false;
+        var aCount = 0;
+        var bCount = 0;
         var unknown = 0;
 
         foreach (var pull in pulls)
@@ -25,12 +27,15 @@ public static class GachaStatistics
             switch (pull.RankType)
             {
                 case "4":
-                    sightings.Add(new GachaSighting(pull.Time,
-                        string.IsNullOrWhiteSpace(pull.Name) ? $"物品 {pull.ItemId}" : pull.Name, observed, previousSConfirmed));
+                    sightings.Add(new GachaSighting(pull.Time, pull.DisplayName, observed, previousSConfirmed));
                     observed = 0;
                     previousSConfirmed = true;
                     break;
-                case "2" or "3":
+                case "3":
+                    aCount++;
+                    break;
+                case "2":
+                    bCount++;
                     break;
                 default:
                     unknown++;
@@ -43,6 +48,6 @@ public static class GachaStatistics
         var intervals = sightings.Where(sighting => sighting.IsComplete).Select(sighting => sighting.Pulls).ToArray();
         sightings.Reverse();
         return new GachaPoolSummary(pool, pulls.Length, pulls.Length == 0 ? null : observed, previousSConfirmed,
-            intervals.Length == 0 ? null : intervals.Average(), unknown, sightings);
+            intervals.Length == 0 ? null : intervals.Average(), aCount, bCount, unknown, sightings);
     }
 }

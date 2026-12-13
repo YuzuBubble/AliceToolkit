@@ -26,22 +26,10 @@
                             <ui:TextBox x:Name="GamePath" PlaceholderText="ZenlessZoneZero.exe"
                                         Text="{Binding Launch.GameExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
                         </DockPanel>
-                        <Label Content="XXMI 启动器" Target="{Binding ElementName=XxmiPath}" />
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Content="浏览…" Click="BrowseXxmi" Margin="8,0,0,0" />
-                            <ui:TextBox x:Name="XxmiPath" PlaceholderText="XXMI Launcher.exe"
-                                        Text="{Binding Launch.XxmiLauncherPath, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
-                        <Label Content="ZZMI Mods 目录" Target="{Binding ElementName=ModsPath}" />
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Content="浏览…" Click="BrowseMods" Margin="8,0,0,0" />
-                            <ui:TextBox x:Name="ModsPath" PlaceholderText="例如 XXMI Launcher\ZZMI\Mods"
-                                        Text="{Binding Launch.ModsDirectory, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
                         <Label Content="默认启动模式" Target="{Binding ElementName=DefaultMode}" />
                         <ComboBox x:Name="DefaultMode" SelectedValuePath="Tag" SelectedValue="{Binding Launch.Mode}">
                             <ComboBoxItem Content="纯净官方启动" Tag="{x:Static models:GameLaunchMode.Official}" />
-                            <ComboBoxItem Content="XXMI 静默启动" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
+                            <ComboBoxItem Content="使用视觉补丁" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
                         </ComboBox>
                         <ui:Button Content="保存启动设置" Appearance="Primary" Command="{Binding SaveSettingsCommand}" Margin="0,12,0,0" />
                     </StackPanel>
@@ -49,12 +37,13 @@
 
                 <controls:CardGrid MinimumColumnWidth="300" Spacing="{StaticResource ColumnSpacing}">
                     <Border Style="{StaticResource ColumnCard}">
-                        <StackPanel>
-                            <TextBlock Text="本地运行日志" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
+                        <Expander Header="运行诊断">
+                          <StackPanel Margin="0,8,0,0">
                             <TextBlock Text="{Binding LogDirectory}" TextWrapping="Wrap" FontFamily="Consolas"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,10" />
                             <ui:Button Content="打开日志目录" Command="{Binding OpenLogsCommand}" />
-                        </StackPanel>
+                          </StackPanel>
+                        </Expander>
                     </Border>
 
                     <Border Style="{StaticResource ColumnCard}">

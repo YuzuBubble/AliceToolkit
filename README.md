@@ -13,25 +13,29 @@ dotnet run --no-build
 
 `AliceToolkit.csproj` 中的 NuGet 版本是构建基线。升级依赖时填写实际版本号并重新验证构建和桌面启动。
 
+游戏原图由本地素材缓存提供。需要显示完整的公告封面、侧栏和图鉴图标时，在运行 `dotnet build` 前执行 `pwsh -File .\Assets\GameMedia\Restore-GameMedia.ps1`。脚本直接从素材来源下载并验证 SHA-256，构建后程序离线读取图片。 [游戏素材说明](Assets/GameMedia/README.md)
+
+内置站点登录窗口使用 Windows 的 Microsoft Edge WebView2 运行时。 [Microsoft WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)
+
 ## 首页和外观
 
-首页提供启动快捷入口、本地调频档案摘要和当前便笺预览。调频摘要读取已保存的档案，便笺预览沿用本次运行中已加载的数据。侧栏上部是首页和日常工具，下部是账号管理与设置。主要页面使用随窗口宽度切换单双列的卡片。
+新版界面已接入正式项目。首页卡片读取已有的启动配置、游戏运行状态、本地账号档案、调频档案和本次运行的便笺数据。成就、代理人、仓库、养成、挑战、图鉴、插件、通行证和反馈目前展示本地样例。侧栏使用《绝区零》图标，账号管理与设置使用通用图标。标题栏可切换主题并搜索入口。
 
-配色、侧栏宽度、页面留白和卡片圆角集中在 [Themes/Toolkit.xaml](Themes/Toolkit.xaml)。首页横幅采用兔耳徽记、花剑护手和红缎带，应用图标采用爱丽丝的头像。两幅素材均使用 ImageGen 生成，提示词和文件用途见 [Assets/README.md](Assets/README.md)。 [爱丽丝官方角色资料](https://zenless.hoyoverse.com/m/zh-tw/character?id=156728)
+主要样式见 `Themes/Shell.xaml` 和 `Themes/Toolkit.xaml`。公告使用国服官方快照，角色、音擎及道具图标随应用离线加载。爱丽丝头像和横幅的生成记录，以及公告封面、游戏图标的来源分别见素材说明。 [主题素材](Assets/README.md) · [游戏素材来源](Assets/GameMedia/README.md)
 
 ## 本地配置
 
-应用从 `%LocalAppData%\ZZZToolkit\config.json` 读取设置。「保存设置」或「启动」会保存启动页的路径、模式和参数。正常关闭主窗口时保存窗口大小及最大化状态。主题默认值为 `dark`，也可设为 `light`。
+应用从 `%LocalAppData%\ZZZToolkit\config.json` 读取设置。「保存设置」或「启动」会保存启动配置。标题栏切换主题时保存所选主题。正常关闭主窗口时保存窗口大小及最大化状态。新配置默认浅色。
 
 ## 启动与补丁
 
 - 「纯净官方启动」直接运行所选的 `ZenlessZoneZero.exe`。「XXMI 静默注入启动」调用用户安装的 XXMI Launcher，并使用 XXMI 的 ZZMI 设置中的游戏路径。通过 XXMI 转发游戏参数需要 Launcher v2.4.6 或更新版本，并在 ZZMI 启动设置中选择 Direct。 [XXMI 启动文档](https://github.com/SpectrumQT/XXMI-Launcher/wiki/More-Start-Options) · [v2.4.6 发布记录](https://github.com/SpectrumQT/XXMI-Launcher/releases/tag/v2.4.6)
-- 自动检测会检查已保存路径、Windows App Paths、XXMI 配置和常用游戏安装目录。自定义安装可用「浏览」指定路径。
+- 在「设置」选择游戏主程序或使用自动检测。视觉补丁页保留组件状态和补丁开关。自动检测沿用有效的已保存路径，并支持随包的 `Tools/XXMI/Resources/Bin/XXMI Launcher.exe`，其默认 Mods 位于 `Tools/XXMI/ZZMI/Mods`。正式分发便携版时应随所选版本提供对应许可证和源码信息。当前构建使用已检测到的组件。 [XXMI 便携版与 GPLv3 许可](https://github.com/SpectrumQT/XXMI-Launcher)
 - 列表每行对应一个 INI 文件，显示所属模组和相对路径。开关只修改文件名。若所在目录以 `DISABLED` 开头，该目录下的开关为只读。游戏运行期间变更后，请回到游戏按 ZZMI 默认键位 `F10` 重载。 [ZZMI 默认配置](https://github.com/leotorrez/ZZMI-Package/blob/main/ZZMI/d3dx.ini)
 
 ### 国服官服与 B 服切换
 
-1. 在「启动与补丁」选择已安装的国服游戏主程序，退出游戏和它的启动器，再在「客户端渠道」选择官服或 B 服。「仅切换」应用目标渠道。「启动」在纯净启动模式下先应用目标渠道，再打开同目录的游戏。各渠道仍使用各自的登录入口。
+1. 在「设置」选择已安装的国服游戏主程序。退出游戏和它的启动器后，打开「游戏启动」并选择官服或 B 服。「仅切换渠道」应用目标渠道。「启动游戏」在纯净启动模式下先应用目标渠道，再打开同目录的游戏。各渠道使用各自的登录入口。
 2. 工具读取米哈游启动器的官服、B 服正式版本及主程序校验值，仅在两渠道版本和主程序一致时处理。B 服登录 SDK 从官方地址获取，校验下载包和逐文件清单后，只应用其中的渠道文件及 `config.ini` 的渠道字段。 [Starward 启动器接口实现](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/HoYoPlay/HoYoPlayClient.cs#L174)
 3. 本地备份和未完成事务保存在 `%LocalAppData%\ZZZToolkit\ChannelSwitch`。写入失败时自动回滚。断电或进程中断后，保持游戏关闭，并点击「恢复中断切换」。检测到外部修改时会保留备份并提示原因。
 
@@ -39,13 +43,17 @@ dotnet run --no-build
 
 ## 调频记录
 
-1. 在游戏内打开一次调频历史页，再在「爱丽丝工具箱」的「调频记录」页选择「从游戏缓存同步」。工具从已保存的游戏路径定位最新的 `ZenlessZoneZero_Data\webCaches\…\Cache\Cache_Data\data_2`，复制到临时文件后只读解析。缓存被独占时，可关闭游戏后重试，或使用「手动粘贴调频记录 URL」。
-2. 同步按四类频段依次分页，相邻请求至少间隔 425 毫秒。每个 UID 独立保存在 `%LocalAppData%\ZZZToolkit\Gacha\<UID>.json`，按记录 `id` 去重。调频链接和 `authkey` 不进入档案、导出文件或项目日志。
-3. 从 UID 下拉框选择账号，再选择频段查看 S 级明细。尚无上一次可确认的 S 级记录时，以 `≥` 显示抽数下限。平均 S 间隔仅计两个已确认 S 级之间、且中间稀有度完整的区间。
+「总览」默认并排显示独家、音擎和常驻频段，可展开全部六个频段。历史和出货明细沿用本地 UID 档案。已收录角色和物品优先显示本地图标。以 `≥` 标记只能确认下限的抽数，平均 S 间隔仅计两个已确认 S 级之间、且中间稀有度完整的区间。 [胡桃重制版祈愿记录](https://snaphutaorp.org/zh/features/wish-export)
+
+1. **米游社战绩逐抽**。在「账号管理」登录米游社并绑定国服角色，回到「调频记录」选择角色并点击「同步米游社逐抽」。沿用本地 DPAPI 保护的 Cookie，通过国服 `gacha_record` 读取服务端仍提供的逐抽历史。`x-rpc-app_version` 沿用实时便笺的国服高级接口参数，留空时不发送。战绩功能上线时公布的范围为六个月，实际返回范围由米游社决定。 [Starward 接口](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs) · [战绩功能公告](https://news.17173.com/content/11282025/214542731.shtml)
+2. **米游社长期统计**。点击「读取长期统计」，查看官方调频工具提供的跨版本总抽数、垫抽、距保底最多还需的抽数和 S 级明细。长期统计在本次运行中查看。A、B 级逐抽明细需使用战绩、游戏记录或已有 UIGF 档案。 [《绝区零》官方工具公告](https://zzz.mihoyo.com/news/167401) · [MOPELotus 接口参考](https://github.com/MOPELotus/Lotus-ReFactor/blob/main/services/zzzGacha/tuningStats.js)
+3. **游戏缓存或手动链接**。在游戏内打开调频历史后点击「同步游戏缓存」。工具从已保存的游戏路径定位最新的 `ZenlessZoneZero_Data\webCaches\…\Cache\Cache_Data\data_2`，复制到临时文件后只读解析。缓存被独占时可关闭游戏后重试，也可在「米游社账号与手动链接」粘贴游戏生成的完整链接。
+
+逐抽同步按频段分页，同一来源的相邻请求间隔约 425 毫秒。每个 UID 的逐抽档案独立保存在 `%LocalAppData%\ZZZToolkit\Gacha\<UID>.json`，按记录 `id` 去重。Cookie、调频链接和 `authkey` 不写入档案、导出文件或项目日志。
 
 ### UIGF v4 交换格式
 
-导入支持 `v4.0`、`v4.1` 和 `v4.2` 的 `nap`，可合并文件中所有绝区零 UID。导出当前 UID 为 `v4.2`，序列化前验证版本、UID、时区、语言、频段、日期和记录 ID。不同 `timezone` 的同 UID 记录会换算到本地档案的时区后再合并。
+导入支持 `v4.0`、`v4.1` 和 `v4.2` 的 `nap`，可合并文件中所有绝区零 UID。导出当前 UID 的标准频段为 `v4.2`，并提示保留在本地的独家重映 `102` 和音擎回响 `103` 的记录数。不同 `timezone` 的同 UID 记录会换算到本地档案的时区后再合并。
 
 | 层级 | 必填字段 | 可选字段 |
 | --- | --- | --- |
@@ -58,9 +66,9 @@ dotnet run --no-build
 
 ## 实时便笺
 
-1. 在「便笺账号」中填写对应站点、UID 和 Server ID，粘贴自己的米游社或 HoYoLAB Cookie 后保存。账号可分别绑定和切换。Cookie 由 Windows DPAPI 的 `CurrentUser` 保护，配置文件只写入加密后的值。切换站点需重新粘贴对应站点的 Cookie。
+1. 在「账号管理」绑定米游社或 HoYoLAB 角色，再在便笺页的角色下拉框选择。便笺会在打开页面时读取最新绑定和默认角色。
 2. 在「高级接口参数」选择区服，保存与所选接口匹配的 `x-rpc-app_version`、`x-rpc-client_type` 及签名参数。三个参数字段初始为空。DS2 对最终查询串计算 `MD5(salt=…&t=…&r=…&b=&q=…)`，界面还支持简单 DS 或按接口需要选择不发送 DS。
-3. 点击「刷新便笺」获取电量、刮刮卡、录像店、活跃度和周赏金。原始 `retcode`、`message` 和 HTTP 状态显示在同一页。若服务端要求验证码，请在对应的官方页面完成验证再更新 Cookie。
+3. 点击「刷新便笺」获取电量、刮刮卡、录像店、活跃度和周赏金。原始 `retcode`、`message` 和 HTTP 状态显示在同一页。遇到人机验证时打开「账号管理」中的官方站点，按网页提示完成，再返回手动刷新。
 4. 本地计时器每秒根据已读取的便笺推算电量，切换页面后仍会计时。启动工具箱后先刷新或加载数据，才能收到阈值提醒。游戏内消耗电量后再刷新可校正读数。 [电量恢复规则](https://www.icy-veins.com/zenless-zone-zero/battery-charge)
 
 两区服的活动便笺接口提供了可识别的便笺响应，因此用作默认地址。高级参数也能切换到 App 便笺接口。
@@ -72,9 +80,17 @@ dotnet run --no-build
 
 验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载 Mock 测试数据」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
 
+## 米游社与 HoYoLAB 账号
+
+1. 在侧栏「账号管理」打开相应站点的官方网页。米游社请点网页右上角头像，在登录窗口选择 App 扫码或手机验证码。短信发送、扫码确认与人机验证由官方页面处理。 [米游社官网](https://www.miyoushe.com/zzz/) · [HoYoLAB 官网](https://www.hoyolab.com/) · [胡桃重制版账号流程](https://snaphutaorp.org/zh/features/mhy-account-switch)
+2. 登录后点击「读取已登录角色」，选择《绝区零》角色并确认绑定。新绑定会设为默认角色，已有绑定可通过重新登录更新。HoYoLAB 在「手动绑定 HoYoLAB」里还可通过对应站点的 Cookie、UID 和 Server ID 更新绑定。
+3. 服务端要求验证时，可在登录窗口使用「打开官方战绩验证」并按官方页面提示操作。完成人机验证后手动读取角色，或返回便笺、调频页刷新。 [胡桃重制版 1034 说明](https://snaphutaorp.org/zh/advanced/exceptions#状态-1034-验证失败)
+
+登录窗口使用独立的 WebView2 隐私会话。手机号、短信验证码与人工验证输入由站点页面处理。确认绑定时，工具箱仅保存所需站点 Cookie 的 Windows DPAPI `CurrentUser` 加密值，沿用已有角色绑定数据。 [WebView2 隐私会话](https://learn.microsoft.com/dotnet/api/microsoft.web.webview2.core.corewebview2controlleroptions.isinprivatemodeenabled)
+
 ## 本地账号档案与启动设置
 
-- 「账号管理」保存用户填写的备注、区服和可选 UID。选用档案只标记本地档案。使用「打开游戏登录入口」启动已配置的游戏，在对应区服的游戏客户端完成登录和切换。检测到游戏已运行时，页面提示在游戏内切换或关闭游戏后重新打开。 [HoYoverse 官方账号说明](https://support.hoyoverse.com/hc/en-us/articles/49686220120217-I-ve-recently-changed-my-device-and-I-ve-lost-my-game-progress-what-should-I-do)
+- 「首页 → 本地游戏账号」保存用户填写的备注、区服和可选 UID。选用档案更新本地标记。使用「打开游戏登录入口」启动已配置的游戏，在对应区服的游戏客户端完成登录和切换。检测到游戏已运行时，页面提示在游戏内切换或关闭游戏后重新打开。 [HoYoverse 官方账号说明](https://support.hoyoverse.com/hc/en-us/articles/49686220120217-I-ve-recently-changed-my-device-and-I-ve-lost-my-game-progress-what-should-I-do)
 - 「注册表诊断」按区服只读枚举指定注册表路径的子项名与键值名。传统 SDK 键值名缺失时会给出诊断提示。名称列表用于判断路径和客户端行为，无法确认登录身份。 [Microsoft 文档](https://learn.microsoft.com/dotnet/api/microsoft.win32.registrykey.opensubkey?view=net-8.0)
 - 「设置」和「启动与补丁」使用同一份路径和默认启动模式。导出 JSON 包含已保存的游戏、XXMI、Mods 路径、默认模式和窗口选项。确认重置后会清空路径及启动参数，并恢复纯净官方启动。
 - 本地运行日志按日写入 `%LocalAppData%\ZZZToolkit\Logs`。日志记录应用生命周期、操作名称和异常类型及 HRESULT。通过设置页的按钮可打开目录。
@@ -90,15 +106,19 @@ dotnet run --no-build
 | [dotnet/runtime 中的 ProtectedData](https://github.com/dotnet/runtime/tree/main/src/libraries/System.Security.Cryptography.ProtectedData) | [MIT](https://www.nuget.org/packages/System.Security.Cryptography.ProtectedData/8.0.0) | `System.Security.Cryptography.ProtectedData 8.0.0` 接入 Windows DPAPI，用于按当前 Windows 用户加密便笺 Cookie |
 | [CommunityToolkit/dotnet](https://github.com/CommunityToolkit/dotnet) | [MVVM NuGet 包为 MIT](https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2) | `CommunityToolkit.Mvvm 8.4.2` 提供属性通知、异步命令和取消命令 |
 | [lepoco/wpfui](https://github.com/lepoco/wpfui) | [MIT](https://www.nuget.org/packages/WPF-UI/4.3.0) | `WPF-UI 4.3.0` 提供 Fluent 窗口、导航、卡片及主题资源 |
+| [Microsoft Edge WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26) | [Microsoft 软件许可](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26/License) | 从 NuGet 引用 WPF SDK，在本机 WebView2 运行时显示官方登录与验证页面 |
 
 ### 外部工具与实现参考
+
+新版仪表盘与分组导航参考胡桃工具箱重制版的公开文档及 MIT 源码。固定参考版本的许可证见 `LICENSE-SnapHutaoRemastered.txt`。 [胡桃重制版源码](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/tree/4492c1e4ef71a4345fb964d612605af73c1f4c93)
 
 | 仓库 | 许可证 | 实际使用方式 |
 | --- | --- | --- |
 | [SpectrumQT/XXMI-Launcher](https://github.com/SpectrumQT/XXMI-Launcher) | [GPL-3.0](https://github.com/SpectrumQT/XXMI-Launcher/blob/main/LICENSE) | 第 1 步从独立进程调用用户自行安装的启动器，使用上游公开的 `--nogui --xxmi ZZMI` CLI |
 | [leotorrez/ZZMI-Package](https://github.com/leotorrez/ZZMI-Package) | [GPL-3.0](https://github.com/leotorrez/ZZMI-Package/blob/main/LICENSE) | 查阅公开默认配置，确认 Mods 的 `DISABLED` 排除规则及 `F10` 重载键；ZZMI 由 XXMI 管理 |
-| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考首页、侧栏、设置卡片、区服账号备注，以及启动前在同一目录处理渠道配置和 SDK 的流程。 [首页文档](https://snaphutaorp.org/zh/features/dashboard.html) · [启动器文档](https://snaphutaorp.org/zh/features/game-launcher.html) |
-| [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对调频接口与频段，以及[国服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs)、[国际服](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs)的活动便笺路由和响应字段 |
+| [SnapHutaoRemasteringProject/Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) | [MIT](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE) | 参考首页、侧栏、账号登录和人工验证交互、设置卡片、祈愿统计，以及启动前处理渠道配置和 SDK 的流程。 [账号流程](https://snaphutaorp.org/zh/features/mhy-account-switch) · [祈愿记录文档](https://snaphutaorp.org/zh/features/wish-export) · [启动器文档](https://snaphutaorp.org/zh/features/game-launcher.html) |
+| [Scighost/Starward](https://github.com/Scighost/Starward) | [MIT](https://github.com/Scighost/Starward/blob/main/LICENSE) | 核对两站点的已绑定游戏角色接口、国服米游社逐抽路由和 `end_id` 分页、六类频段，以及国服和国际服的活动便笺。 [国服实现](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HyperionZZZClient.cs) · [国际服实现](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/GameRecord/ZZZ/HoyolabZZZClient.cs) |
+| [MOPELotus/Lotus-ReFactor](https://github.com/MOPELotus/Lotus-ReFactor) | 代码复用许可待核实 | 核对官方长期调频统计的请求参数和字段，使用独立 C# 实现。 [调频统计参考](https://github.com/MOPELotus/Lotus-ReFactor/blob/main/services/zzzGacha/tuningStats.js) |
 | [earthjasonlin/zzz-signal-search-export](https://github.com/earthjasonlin/zzz-signal-search-export) | [MIT](https://github.com/earthjasonlin/zzz-signal-search-export/blob/main/LICENSE) | 核对绝区零 WebView 缓存目录、分页参数及服务器时区 |
 | [UIGF-org/UIGF-org.github.io](https://github.com/UIGF-org/UIGF-org.github.io) | [MIT](https://github.com/UIGF-org/UIGF-org.github.io/blob/main/LICENSE) | 依据官方标准及 Schema 定义 `nap` 数据模型、导入校验和导出格式 |
 | [UIGF-org/mihoyo-api-sdk](https://github.com/UIGF-org/mihoyo-api-sdk) | [MIT](https://github.com/UIGF-org/mihoyo-api-sdk/blob/main/LICENSE) | 核对 DS2 的签名输入、十进制随机数范围及简单签名的区别 |

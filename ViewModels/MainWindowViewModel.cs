@@ -14,6 +14,13 @@ public sealed class MainWindowViewModel(IConfigService configService) : Observab
         private set => SetProperty(ref config, value);
     }
 
+    public void SaveTheme(AppTheme theme)
+    {
+        var updated = configService.Load() with { Theme = theme };
+        configService.Save(updated);
+        Config = updated;
+    }
+
     public void SaveWindowSettings(double width, double height, bool isMaximized)
     {
         var updated = configService.Load() with

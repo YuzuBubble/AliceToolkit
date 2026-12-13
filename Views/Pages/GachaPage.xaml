@@ -3,90 +3,328 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
-      Title="调频记录"
-      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-      Loaded="OnLoaded">
-    <ScrollViewer Style="{StaticResource PageScroller}">
+      Title="调频记录" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Loaded="OnLoaded">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <Style x:Key="GachaNumber" TargetType="TextBlock" BasedOn="{StaticResource MetricValue}" />
+        <Style x:Key="GachaProgress" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentButtonBackground}" />
+            <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+        <controls:TuningArtworkConverter x:Key="TuningArtwork" />
+        <DataTemplate x:Key="SightingArt">
+            <Grid ToolTip="{Binding ItemName}" AutomationProperties.Name="{Binding ItemName}">
+                <Image x:Name="Photo" Source="{Binding Converter={StaticResource TuningArtwork}}" Width="36" Height="36" HorizontalAlignment="Left" />
+                <TextBlock x:Name="NameFallback" Text="{Binding ItemName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Visibility="Collapsed" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ElementName=Photo, Path=Source}" Value="{x:Null}">
+                    <Setter TargetName="Photo" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="NameFallback" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="PullArt">
+            <Grid ToolTip="{Binding DisplayName}" AutomationProperties.Name="{Binding DisplayName}">
+                <Image x:Name="Photo" Source="{Binding Converter={StaticResource TuningArtwork}}" Width="36" Height="36" HorizontalAlignment="Left" />
+                <TextBlock x:Name="NameFallback" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Visibility="Collapsed" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ElementName=Photo, Path=Source}" Value="{x:Null}">
+                    <Setter TargetName="Photo" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="NameFallback" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SightingTable">
+            <DataGrid ItemsSource="{Binding}" MaxHeight="242" MinHeight="112"
+                      Style="{StaticResource RecordTable}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                      HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      AutomationProperties.Name="S 级出货明细">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="出货时间" Binding="{Binding Time}" Width="174" />
+                    <DataGridTemplateColumn Header="物品" CellTemplate="{StaticResource SightingArt}" Width="*" />
+                    <DataGridTextColumn Header="抽数" Binding="{Binding PullsDisplay}" Width="65" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer Style="{StaticResource PageScroller}" Background="Transparent">
         <StackPanel Style="{StaticResource PageContent}">
-            <TextBlock Text="调频记录" Style="{StaticResource PageHeading}" />
-
-            <controls:CardGrid MinimumColumnWidth="345" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,12">
-                <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <TextBlock Text="同步记录" Style="{StaticResource SectionHeading}" Margin="0,0,0,10" />
-                        <WrapPanel>
-                            <ui:Button Content="从游戏缓存同步" Appearance="Primary"
-                                       IsEnabled="{Binding CanOperate}" Command="{Binding SyncCommand}" />
-                            <ui:Button Content="取消同步" Margin="8,0,0,0"
-                                       Command="{Binding SyncCancelCommand}" />
-                        </WrapPanel>
-                        <Label Content="手动粘贴调频记录 URL" Target="{Binding ElementName=ManualUrl}" Margin="0,8,0,0" />
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Content="同步链接" Margin="8,0,0,0"
-                                       Click="SyncPastedUrl" IsEnabled="{Binding CanOperate}" />
-                            <PasswordBox x:Name="ManualUrl" Style="{StaticResource SecretInput}"
-                                         IsEnabled="{Binding CanOperate}" />
-                        </DockPanel>
-                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   AutomationProperties.LiveSetting="Polite" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <WrapPanel VerticalAlignment="Center" Margin="0,0,0,12">
-                            <Label Content="UID" Target="{Binding ElementName=UidPicker}" VerticalAlignment="Center" />
-                            <ComboBox x:Name="UidPicker" Width="146" Margin="4,0,8,0"
-                                      ItemsSource="{Binding Uids}" SelectedItem="{Binding SelectedUid}"
-                                      IsEnabled="{Binding CanOperate}" />
-                            <ui:Button Content="导入 UIGF" Margin="0,0,8,0" Click="ImportUigf"
-                                       IsEnabled="{Binding CanOperate}" />
-                            <ui:Button Content="导出当前 UID" Click="ExportUigf"
-                                       IsEnabled="{Binding CanExport}" />
-                        </WrapPanel>
-
-                        <TextBlock Text="频段统计" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
-                        <DataGrid ItemsSource="{Binding Summaries}" SelectedItem="{Binding SelectedPool}"
-                                  Style="{StaticResource RecordTable}"
-                                  SelectionMode="Single" SelectionUnit="FullRow" IsReadOnly="True"
-                                  AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
-                                  Height="164" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                  AutomationProperties.Name="频段统计">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="频段" Binding="{Binding Pool.Name}" Width="*" />
-                                <DataGridTextColumn Header="总抽数" Binding="{Binding TotalPulls}" Width="55" />
-                                <DataGridTextColumn Header="已垫" Binding="{Binding PityDisplay}" Width="48" />
-                                <DataGridTextColumn Header="已知 S" Binding="{Binding KnownSCount}" Width="56" />
-                                <DataGridTextColumn Header="平均 S 间隔" Binding="{Binding AverageDisplay}" Width="84" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                   Text="选择频段查看出货记录。≥ 表示记录只支持估算下限，平均值仅计两个已确认 S 级间的完整区间。" />
-                    </StackPanel>
-                </Border>
-            </controls:CardGrid>
-
-            <Border Style="{StaticResource ContentCard}" Margin="0">
+            <DockPanel Style="{StaticResource PageHeader}">
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <ui:Button Content="导入 UIGF" Icon="{ui:SymbolIcon ArrowDownload24}" Click="ImportUigf"
+                               IsEnabled="{Binding CanOperate}" Margin="0,0,6,4" />
+                    <ui:Button Content="导出 UIGF" Icon="{ui:SymbolIcon ArrowUpload24}" Click="ExportUigf"
+                               IsEnabled="{Binding CanExport}" Margin="0,0,0,4"
+                               ToolTip="UIGF v4.2 支持独家、音擎、常驻和邦布频段" />
+                </WrapPanel>
                 <StackPanel>
-                    <TextBlock Text="S 级出货记录" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
-                    <WrapPanel Margin="0,0,0,8">
-                        <TextBlock Text="{Binding SelectedPool.Pool.Name, FallbackValue=请选择频段}" Margin="0,0,12,0" />
-                        <TextBlock Text="{Binding SelectedPool.UnknownRanks, StringFormat=未知稀有度 {0} 条, FallbackValue=''}"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="调频记录" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding ArchiveCoverage}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 数据来源 -->
+            <Border Style="{StaticResource ToolbarCard}">
+                <StackPanel>
+                    <WrapPanel>
+                        <Label Content="本地 UID" Target="{Binding ElementName=UidPicker}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                        <ComboBox x:Name="UidPicker" MinWidth="140" Margin="0,0,16,6"
+                                  ItemsSource="{Binding Uids}" SelectedItem="{Binding SelectedUid}" IsEnabled="{Binding CanOperate}" />
+                        <ui:Button Content="同步游戏缓存" Icon="{ui:SymbolIcon ArrowSync24}" Appearance="Primary"
+                                   Command="{Binding SyncCommand}" IsEnabled="{Binding CanOperate}" Margin="0,0,6,6" />
+                        <ui:Button Content="同步米游社逐抽" Icon="{ui:SymbolIcon CloudSync24}" Command="{Binding SyncMiYouSheCommand}"
+                                   IsEnabled="{Binding CanSyncMiYouShe}" Margin="0,0,6,6" />
+                        <ui:Button Content="取消同步" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelSyncCommand}" Margin="0,0,6,6"
+                                   Visibility="{Binding Syncing, Converter={StaticResource ShowWhenTrue}}" />
                     </WrapPanel>
-                    <DataGrid ItemsSource="{Binding SelectedPool.Sightings}" Height="232" Style="{StaticResource RecordTable}"
-                              AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                              HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              AutomationProperties.Name="历史 S 级出货记录">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="出货时间" Binding="{Binding Time}" Width="145" />
-                            <DataGridTextColumn Header="物品" Binding="{Binding ItemName}" Width="*" />
-                            <DataGridTextColumn Header="出货抽数" Binding="{Binding PullsDisplay}" Width="82" />
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusCopy}" Margin="0,2,0,8"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Expander Header="米游社账号与手动链接">
+                        <StackPanel Margin="0,8,0,0">
+                            <WrapPanel>
+                                <ComboBox ItemsSource="{Binding MiYouSheAccounts}" SelectedItem="{Binding SelectedMiYouSheAccount}"
+                                          DisplayMemberPath="DisplayName" MinWidth="195" Margin="0,0,8,6" IsEnabled="{Binding CanOperate}"
+                                          AutomationProperties.Name="米游社账号" />
+                                <ui:Button Content="设置米游社账号" Click="OpenMiYouSheAccounts"
+                                           IsEnabled="{Binding CanOperate}" Margin="0,0,0,6" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding MiYouSheAccountHint}" Style="{StaticResource SecondaryCopy}" Margin="0,0,0,10" />
+                            <DockPanel IsEnabled="{Binding CanOperate}">
+                                <ui:Button Content="读取链接" DockPanel.Dock="Right" Click="SyncPastedUrl" Margin="8,0,0,0" />
+                                <PasswordBox x:Name="ManualUrl" Style="{StaticResource SecretInput}"
+                                             AutomationProperties.Name="粘贴完整调频记录链接" />
+                            </DockPanel>
+                            <TextBlock Text="可粘贴游戏生成的调频记录链接。" Style="{StaticResource CaptionCopy}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Expander>
                 </StackPanel>
             </Border>
+
+            <TabControl ItemContainerStyle="{StaticResource ShellTabStyle}" Margin="0,8,0,0">
+                <TabControl.Template>
+                    <ControlTemplate TargetType="TabControl">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,14" Padding="3"
+                                    CornerRadius="8" BorderThickness="1"
+                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                                <TabPanel IsItemsHost="True" />
+                            </Border>
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                        </DockPanel>
+                    </ControlTemplate>
+                </TabControl.Template>
+
+                <TabItem Header="总览">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <CheckBox DockPanel.Dock="Right" Content="显示全部频段" IsChecked="{Binding ShowAllPools}" />
+                            <TextBlock Text="≥ 表示本地档案能确认的下限" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding OverviewPools}" Margin="0,0,-10,0" AutomationProperties.Name="各频段保底与出货">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardStyle}" Margin="0,0,10,10" MinHeight="393">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Pool.Name}" FontSize="16" FontWeight="SemiBold" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,3,0,9">
+                                                <TextBlock Text="{Binding TotalPulls, StringFormat={}{0:N0}}" FontSize="34" FontWeight="SemiBold" />
+                                                <TextBlock Text="抽" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="6,3,0,0" />
+                                            </StackPanel>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding PityLabel}" DockPanel.Dock="Right" Foreground="{DynamicResource GoldBrush}" />
+                                                <TextBlock Text="S 级保底" Style="{StaticResource CaptionText}" />
+                                            </DockPanel>
+                                            <ProgressBar Maximum="{Binding Pool.PityLimit, Mode=OneWay}" Value="{Binding PityProgress, Mode=OneWay}"
+                                                         Style="{StaticResource ThinProgress}" Foreground="{DynamicResource GoldBrush}" Margin="0,4,0,9" />
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding ACount, StringFormat={}{0:N0} 抽}" DockPanel.Dock="Right" Foreground="{DynamicResource PurpleBrush}" />
+                                                <TextBlock Text="A 级记录" Style="{StaticResource CaptionText}" />
+                                            </DockPanel>
+                                            <ProgressBar Maximum="1" Value="{Binding AShare, Mode=OneWay}" Style="{StaticResource ThinProgress}"
+                                                         Foreground="{DynamicResource PurpleBrush}" Margin="0,4,0,8" />
+                                            <TabControl ItemContainerStyle="{StaticResource ShellTabStyle}" MinHeight="100" Margin="0,4,0,8">
+                                                <TabItem Header="统计">
+                                                    <StackPanel Margin="0,6,0,0">
+                                                        <DockPanel Margin="0,0,0,4">
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding AverageDisplay}" Foreground="{DynamicResource GoldBrush}" />
+                                                            <TextBlock Text="平均 S 级抽数" Style="{StaticResource CaptionText}" />
+                                                        </DockPanel>
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding KnownSCount}" />
+                                                            <TextBlock Text="本地 S 级记录" Style="{StaticResource CaptionText}" />
+                                                        </DockPanel>
+                                                    </StackPanel>
+                                                </TabItem>
+                                                <TabItem Header="比例">
+                                                    <ItemsControl ItemsSource="{Binding Ranks}" Margin="0,6,0,0">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <DockPanel Margin="0,0,0,2">
+                                                                    <TextBlock Text="{Binding Display}" DockPanel.Dock="Right" />
+                                                                    <TextBlock Text="{Binding Rank, StringFormat={}{0} 级}" Style="{StaticResource CaptionText}" />
+                                                                </DockPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </TabItem>
+                                                <TabItem Header="保底">
+                                                    <StackPanel Margin="0,6,0,0">
+                                                        <TextBlock Text="距硬保底" Style="{StaticResource CaptionText}" />
+                                                        <TextBlock Text="{Binding RemainingDisplay}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                                    </StackPanel>
+                                                </TabItem>
+                                            </TabControl>
+                                            <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,0,0,8" />
+                                            <TextBlock Text="近期 S 级出货" Style="{StaticResource CardTitle}" Margin="0,0,0,7" />
+                                            <ItemsControl ItemsSource="{Binding RecentSightings}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{DynamicResource InsetBrush}" CornerRadius="5" Padding="4"
+                                                                Margin="0,0,5,5" Width="54" ToolTip="{Binding ItemName}">
+                                                            <StackPanel HorizontalAlignment="Center">
+                                                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SightingArt}" HorizontalAlignment="Center" />
+                                                                <TextBlock Text="{Binding PullsDisplay, StringFormat={}{0} 抽}" HorizontalAlignment="Center"
+                                                                           Style="{StaticResource CaptionText}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="历史">
+
+                    <Border Style="{StaticResource ContentCard}">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,12">
+                                <TextBlock Text="频段" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ComboBox ItemsSource="{Binding Summaries}" SelectedItem="{Binding SelectedPool}" DisplayMemberPath="Pool.Name"
+                                          MinWidth="140" AutomationProperties.Name="逐抽记录频段" />
+                            </WrapPanel>
+                            <DataGrid ItemsSource="{Binding SelectedRecords}" Height="380" AutoGenerateColumns="False" CanUserAddRows="False"
+                                      IsReadOnly="True" Style="{StaticResource RecordTable}" HeadersVisibility="Column"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="逐抽记录明细">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="174" />
+                                    <DataGridTextColumn Header="稀有度" Binding="{Binding RankDisplay}" Width="65" />
+                                    <DataGridTemplateColumn Header="物品" CellTemplate="{StaticResource PullArt}" Width="*" />
+                                    <DataGridTextColumn Header="物品类型" Binding="{Binding ItemType}" Width="99" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <TabItem Header="出货明细">
+                    <Border Style="{StaticResource CardStyle}" Padding="12">
+                        <StackPanel>
+                            <ComboBox ItemsSource="{Binding Summaries}" SelectedItem="{Binding SelectedPool}" DisplayMemberPath="Pool.Name"
+                                      MinWidth="140" HorizontalAlignment="Left" AutomationProperties.Name="筛选出货频段" />
+                            <ContentControl Content="{Binding SelectedPool.Sightings}" ContentTemplate="{StaticResource SightingTable}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+
+                <TabItem Header="米游社长期统计">
+                    <StackPanel>
+                        <Border Style="{StaticResource ToolbarCard}">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,4">
+                                    <ComboBox ItemsSource="{Binding MiYouSheAccounts}" SelectedItem="{Binding SelectedMiYouSheAccount}"
+                                              DisplayMemberPath="DisplayName" MinWidth="184" IsEnabled="{Binding CanOperate}" Margin="0,0,8,6"
+                                              AutomationProperties.Name="长期统计米游社账号" />
+                                    <ui:Button Content="读取长期统计" Icon="{ui:SymbolIcon ArrowSync24}" Appearance="Primary"
+                                               Command="{Binding RefreshOfficialStatsCommand}"
+                                               IsEnabled="{Binding CanSyncMiYouShe}" Margin="0,0,6,6" />
+                                    <ui:Button Content="设置米游社账号" Click="OpenMiYouSheAccounts" IsEnabled="{Binding CanOperate}" Margin="0,0,6,6" />
+                                    <ui:Button Content="打开官方工具" Icon="{ui:SymbolIcon Open24}" Click="OpenOfficialTuning" Margin="0,0,6,6" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding OfficialStatus}" Style="{StaticResource SecondaryCopy}" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Text="米游社提供跨版本汇总与 S 级明细。已保存的每一抽可在「逐抽记录」查看。"
+                                           Style="{StaticResource CaptionCopy}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <controls:CardGrid MinimumColumnWidth="315" Spacing="{StaticResource ColumnSpacing}"
+                                           Visibility="{Binding HasOfficialStats, Converter={StaticResource ShowWhenTrue}}">
+                            <Border Style="{StaticResource ColumnCard}">
+                                <StackPanel>
+                                    <ComboBox ItemsSource="{Binding OfficialStats.Pools}" SelectedItem="{Binding SelectedOfficialPool}"
+                                              DisplayMemberPath="Pool.Name" AutomationProperties.Name="长期统计频段" Margin="0,0,0,14" />
+                                    <UniformGrid Columns="3" Rows="1" Margin="0,0,0,16">
+                                        <Border Style="{StaticResource InsetTile}" Margin="0,0,6,0">
+                                            <StackPanel>
+                                                <TextBlock Text="累计抽数" Style="{StaticResource MetricLabel}" />
+                                                <TextBlock Text="{Binding SelectedOfficialPool.TotalPulls, StringFormat={}{0:N0}}" Style="{StaticResource GachaNumber}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource InsetTile}" Margin="3,0,3,0">
+                                            <StackPanel>
+                                                <TextBlock Text="S 级总数" Style="{StaticResource MetricLabel}" />
+                                                <TextBlock Text="{Binding SelectedOfficialPool.SCount, StringFormat={}{0:N0}}" Style="{StaticResource GachaNumber}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource InsetTile}" Margin="6,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="平均 S 间隔" Style="{StaticResource MetricLabel}" />
+                                                <TextBlock Text="{Binding SelectedOfficialPool.AverageDisplay}" Style="{StaticResource GachaNumber}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedOfficialPool.PityLabel}" FontWeight="SemiBold" />
+                                        <TextBlock Text="官方垫抽" Style="{StaticResource SecondaryCopy}" />
+                                    </DockPanel>
+                                    <ProgressBar Maximum="{Binding SelectedOfficialPool.ProgressLimit, Mode=OneWay}"
+                                                 Value="{Binding SelectedOfficialPool.PityProgress, Mode=OneWay}" Style="{StaticResource GachaProgress}" />
+                                    <TextBlock Text="{Binding SelectedOfficialPool.RemainingLabel}" Style="{StaticResource StatusCopy}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource ColumnCard}">
+                                <StackPanel>
+                                    <TextBlock Text="官方 S 级明细" Style="{StaticResource SectionHeading}" Margin="0,0,0,12" />
+                                    <ContentControl Content="{Binding SelectedOfficialPool.Sightings}" ContentTemplate="{StaticResource SightingTable}" />
+                                    <TextBlock Text="官方分期明细暂未与 S 级总数对齐。" Margin="0,8,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionCopy}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedOfficialPool.HasCompleteSightings}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </controls:CardGrid>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
         </StackPanel>
     </ScrollViewer>
 </Page>

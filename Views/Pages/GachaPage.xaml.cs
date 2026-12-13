@@ -1,26 +1,41 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
 using AliceToolkit.ViewModels;
+using AliceToolkit.Services;
 
 namespace AliceToolkit.Views.Pages;
 
 public partial class GachaPage : Page
 {
     private readonly GachaViewModel viewModel;
+    private readonly PageNavigator navigation;
 
-    public GachaPage(GachaViewModel viewModel)
+    public GachaPage(GachaViewModel viewModel, PageNavigator navigation)
     {
         this.viewModel = viewModel;
+        this.navigation = navigation;
         InitializeComponent();
         DataContext = viewModel;
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private void OpenMiYouSheAccounts(object sender, RoutedEventArgs e) => navigation.Navigate(typeof(AccountPage));
+
+    private void OpenOfficialTuning(object sender, RoutedEventArgs e)
     {
-        Loaded -= OnLoaded;
-        await viewModel.InitializeAsync();
+        try
+        {
+            using var browser = Process.Start(new ProcessStartInfo("https://act.mihoyo.com/zzz/event/gacha-record/index.html") { UseShellExecute = true });
+        }
+        catch (Exception error) when (error is InvalidOperationException or Win32Exception)
+        {
+            viewModel.OfficialStatus = $"无法打开官方工具。{error.Message}";
+        }
     }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e) => await viewModel.InitializeAsync();
 
     private async void SyncPastedUrl(object sender, RoutedEventArgs e)
     {

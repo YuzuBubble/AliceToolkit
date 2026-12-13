@@ -54,6 +54,20 @@ public sealed class NoteSettingsService(IConfigService configService, INoteCooki
         return saved;
     }
 
+    public void SelectAccount(Guid id)
+    {
+        var config = configService.Load();
+        var settings = GetSettings(config);
+        if (!settings.Accounts.Any(account => account.Id == id))
+        {
+            throw new InvalidOperationException("选中的账号已不存在，请刷新账号列表后重试。");
+        }
+        if (settings.SelectedAccountId != id)
+        {
+            configService.Save(config with { Notes = settings with { SelectedAccountId = id } });
+        }
+    }
+
     public void RemoveAccount(Guid id)
     {
         var config = configService.Load();

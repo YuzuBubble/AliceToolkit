@@ -1,41 +1,56 @@
 using System.Windows;
 using System.Windows.Controls;
+using AliceToolkit.Models;
+using AliceToolkit.Services.Accounts;
 using AliceToolkit.ViewModels;
 
 namespace AliceToolkit.Views.Pages;
 
 public partial class AccountPage : Page
 {
-    private readonly AccountViewModel viewModel;
+    private readonly CommunityAccountsViewModel viewModel;
+    private readonly ICommunityRoleClient roles;
 
-    public AccountPage(AccountViewModel viewModel)
+    public AccountPage(CommunityAccountsViewModel viewModel, ICommunityRoleClient roles)
     {
         this.viewModel = viewModel;
+        this.roles = roles;
         InitializeComponent();
         DataContext = viewModel;
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded(object sender, RoutedEventArgs e) => viewModel.RefreshAccounts();
+
+    private void OpenLogin(object sender, RoutedEventArgs e)
     {
-        Loaded -= OnLoaded;
-        await viewModel.InitializeAsync();
+        if (sender is FrameworkElement { Tag: NoteRegion region } && Window.GetWindow(this) is { } owner)
+        {
+            ManualCookie.Clear();
+            var login = new CommunitySignInWindow(region, roles, viewModel) { Owner = owner };
+            login.ShowDialog();
+        }
     }
 
-    private void RemoveProfile(object sender, RoutedEventArgs e)
+    private void SaveManualBinding(object sender, RoutedEventArgs e)
     {
-        if (viewModel.SelectedProfile is not { } profile)
+        if (viewModel.BindHoYoLabManually(ManualCookie.Password))
+        {
+            ManualCookie.Clear();
+        }
+    }
+
+    private void RemoveAccount(object sender, RoutedEventArgs e)
+    {
+        if (viewModel.SelectedAccount is not { } account || Window.GetWindow(this) is not { } owner)
         {
             return;
         }
-
-        const string title = "移除本地账号档案";
-        var message = $"移除档案「{profile.Remark}」？";
-        var result = Window.GetWindow(this) is { } owner
-            ? MessageBox.Show(owner, message, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
-            : MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        var result = MessageBox.Show(owner, $"移除 UID {account.Uid} 在工具箱里的绑定？", "移除绑定",
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (result == MessageBoxResult.Yes)
         {
-            viewModel.RemoveProfile(profile.Id);
+            ManualCookie.Clear();
+            viewModel.RemoveAccount(account.Id);
         }
     }
 }

@@ -1,0 +1,38 @@
+<ui:FluentWindow x:Class="AliceToolkit.Views.CommunitySignInWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:web="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+                 Title="站点登录" Width="1100" Height="740" MinWidth="620" MinHeight="470"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Loaded="OnLoaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Height="40" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <DockPanel Grid.Row="1" Margin="16,4,16,10">
+            <ui:Button x:Name="VerificationButton" DockPanel.Dock="Right" Content="打开官方战绩验证"
+                       Click="OpenVerification" IsEnabled="False" Margin="12,0,0,0" />
+            <StackPanel>
+                <TextBlock x:Name="LoginInstructions" TextWrapping="Wrap" />
+                <TextBlock x:Name="SiteAddress" Style="{StaticResource SecondaryCopy}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <web:WebView2 x:Name="Browser" Grid.Row="2" Margin="16,0" SizeChanged="OnBrowserSizeChanged" />
+        <StackPanel Grid.Row="3" Margin="16,10,16,14">
+            <WrapPanel>
+                <ui:Button x:Name="ReadRolesButton" Content="读取已登录角色" Click="ReadRoles" IsEnabled="False" Margin="0,0,8,6" />
+                <ComboBox x:Name="RolePicker" MinWidth="208" DisplayMemberPath="DisplayName" Margin="0,0,8,6"
+                          AutomationProperties.Name="选择要绑定的绝区零角色" SelectionChanged="OnRoleSelectionChanged" />
+                <ui:Button x:Name="BindButton" Content="绑定所选角色" Appearance="Primary" Click="BindRole"
+                           IsEnabled="False" Margin="0,0,8,6" />
+                <ui:Button Content="关闭" Click="CloseWindow" Margin="0,0,0,6" />
+            </WrapPanel>
+            <TextBlock x:Name="StatusText" Style="{StaticResource SecondaryCopy}" Text="正在打开官方登录页…"
+                       AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

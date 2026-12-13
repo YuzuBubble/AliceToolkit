@@ -89,6 +89,12 @@ public sealed partial class LaunchViewModel : ObservableObject
 
     public bool CanModifyMods => !WorkingWithMods;
     public bool CanEditChannel => !WorkingWithChannel;
+    public bool UseVisualPatches
+    {
+        get => Mode == GameLaunchMode.Xxmi;
+        set => Mode = value ? GameLaunchMode.Xxmi : GameLaunchMode.Official;
+    }
+    public string VisualPatchStatus => File.Exists(XxmiLauncherPath) ? "补丁组件已就绪" : "尚未找到补丁组件";
 
     public IEnumerable<ModIni> VisibleMods
     {
@@ -185,11 +191,7 @@ public sealed partial class LaunchViewModel : ObservableObject
                 ModsDirectory = detected.ModsDirectory;
             }
 
-            var missing = new List<string>();
-            if (!File.Exists(GameExecutablePath)) missing.Add("游戏");
-            if (!File.Exists(XxmiLauncherPath)) missing.Add("XXMI");
-            if (!Directory.Exists(ModsDirectory)) missing.Add("Mods");
-            LaunchStatus = missing.Count == 0 ? "已找到三项路径。" : $"请手动选择：{string.Join("、", missing)}。";
+            LaunchStatus = File.Exists(GameExecutablePath) ? "已找到游戏。" : "请在「设置」中选择游戏主程序。";
             if (!string.IsNullOrWhiteSpace(ModsDirectory))
             {
                 await ReloadModsAsync();
@@ -374,8 +376,16 @@ public sealed partial class LaunchViewModel : ObservableObject
         StartGameCommand.NotifyCanExecuteChanged();
         NotifyChannelCommands();
     }
-    partial void OnXxmiLauncherPathChanged(string value) => RefreshPreview();
-    partial void OnModeChanged(GameLaunchMode value) => RefreshPreview();
+    partial void OnXxmiLauncherPathChanged(string value)
+    {
+        RefreshPreview();
+        OnPropertyChanged(nameof(VisualPatchStatus));
+    }
+    partial void OnModeChanged(GameLaunchMode value)
+    {
+        RefreshPreview();
+        OnPropertyChanged(nameof(UseVisualPatches));
+    }
     partial void OnPopupWindowChanged(bool value) => RefreshPreview();
     partial void OnUseCustomResolutionChanged(bool value) => RefreshPreview();
     partial void OnScreenWidthChanged(string value) => RefreshPreview();

@@ -20,14 +20,12 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer timer;
     private NoteSnapshot? snapshot;
     private NoteReminderSettings appliedReminder = new();
+    private Guid? configuredAccountId;
     private bool initialized;
     private bool reminderShown;
 
     [ObservableProperty] private IReadOnlyList<NoteAccount> accounts = [];
     [ObservableProperty] private NoteAccount? selectedAccount;
-    [ObservableProperty] private NoteRegion editRegion;
-    [ObservableProperty] private string uid = "";
-    [ObservableProperty] private string serverId = "";
 
     [ObservableProperty] private NoteRegion parameterRegion;
     [ObservableProperty] private string appVersion = "";
@@ -39,7 +37,7 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool remindersEnabled;
     [ObservableProperty] private string thresholdText = "220";
     [ObservableProperty] private bool busy;
-    [ObservableProperty] private string status = "绑定账号后可刷新便笺，也可先加载 Mock 测试数据。";
+    [ObservableProperty] private string status = "在「账号管理」绑定角色后可刷新便笺。";
     [ObservableProperty] private string apiDetails = "";
     [ObservableProperty] private string dataSource = "等待刷新";
     [ObservableProperty] private string energyDisplay = "— / —";
@@ -66,75 +64,23 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
 
     public void Initialize()
     {
-        if (initialized)
-        {
-            return;
-        }
-
         try
         {
             var saved = settings.Load();
-            appliedReminder = saved.Reminder;
-            RemindersEnabled = appliedReminder.Enabled;
-            ThresholdText = appliedReminder.Threshold.ToString(CultureInfo.InvariantCulture);
-            LoadAccounts(saved, saved.SelectedAccountId);
-            LoadParameters(saved.ParametersFor(ParameterRegion));
-            initialized = true;
+            if (!initialized)
+            {
+                appliedReminder = saved.Reminder;
+                RemindersEnabled = appliedReminder.Enabled;
+                ThresholdText = appliedReminder.Threshold.ToString(CultureInfo.InvariantCulture);
+                LoadParameters(saved.ParametersFor(ParameterRegion));
+                initialized = true;
+            }
+            LoadAccounts(saved);
         }
         catch (Exception error) when (IsExpectedError(error))
         {
             Status = ErrorText(error);
         }
-    }
-
-    public bool SaveAccount(string pastedCookie)
-    {
-        if (Busy)
-        {
-            return false;
-        }
-
-        try
-        {
-            var account = settings.SaveAccount(SelectedAccount?.Id, EditRegion, Uid, ServerId, pastedCookie);
-            LoadAccounts(settings.Load(), account.Id);
-            Status = $"已保存账号 {account.Uid}。";
-            return true;
-        }
-        catch (Exception error) when (IsExpectedError(error))
-        {
-            Status = ErrorText(error);
-            return false;
-        }
-    }
-
-    public void RemoveSelectedAccount()
-    {
-        if (Busy || SelectedAccount is not { } account)
-        {
-            return;
-        }
-
-        try
-        {
-            settings.RemoveAccount(account.Id);
-            var saved = settings.Load();
-            LoadAccounts(saved, saved.SelectedAccountId);
-            Status = $"已移除 UID {account.Uid} 的绑定。";
-        }
-        catch (Exception error) when (IsExpectedError(error))
-        {
-            Status = ErrorText(error);
-        }
-    }
-
-    [RelayCommand]
-    private void NewAccount()
-    {
-        SelectedAccount = null;
-        Uid = "";
-        ServerId = "";
-        Status = "填写区服、UID、Server ID 和对应站点的 Cookie 后保存。";
     }
 
     [RelayCommand]
@@ -214,6 +160,10 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         {
             var parameters = settings.Load().ParametersFor(account.Region);
             var result = await api.FetchAsync(account, parameters, cancellationToken);
+            if (SelectedAccount != account)
+            {
+                return;
+            }
             ApiDetails = FormatDetails(result);
             if (result.IsSuccess)
             {
@@ -249,21 +199,17 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedAccountChanged(NoteAccount? value)
     {
-        Uid = value?.Uid ?? "";
-        ServerId = value?.ServerId ?? "";
         if (value is not null)
         {
-            EditRegion = value.Region;
             ParameterRegion = value.Region;
         }
+        Status = value is null ? "在「账号管理」绑定角色后可刷新便笺。" : "可刷新所选角色的实时便笺。";
         ApiDetails = "";
         reminderShown = false;
         DisplaySnapshot(null);
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(CanRefresh));
     }
-
-    partial void OnEditRegionChanged(NoteRegion value) => ParameterRegion = value;
 
     partial void OnParameterRegionChanged(NoteRegion value)
     {
@@ -285,10 +231,16 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanRefresh));
     }
 
-    private void LoadAccounts(NoteSettings loaded, Guid? preferred)
+    private void LoadAccounts(NoteSettings loaded)
     {
-        Accounts = loaded.Accounts;
-        SelectedAccount = Accounts.FirstOrDefault(account => account.Id == preferred) ?? Accounts.FirstOrDefault();
+        var preferred = configuredAccountId == loaded.SelectedAccountId ? SelectedAccount?.Id : loaded.SelectedAccountId;
+        configuredAccountId = loaded.SelectedAccountId;
+        if (!Accounts.SequenceEqual(loaded.Accounts))
+        {
+            Accounts = loaded.Accounts;
+        }
+        SelectedAccount = Accounts.FirstOrDefault(account => account.Id == preferred)
+            ?? Accounts.FirstOrDefault(account => account.Id == configuredAccountId) ?? Accounts.FirstOrDefault();
     }
 
     private void LoadParameters(NoteApiParameters parameters)
@@ -374,9 +326,9 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
 
     private static string FailureHint(NoteApiResult result) => result.Retcode switch
     {
-        1034 => "服务器要求验证码。请到对应的米游社或 HoYoLAB 官方页面完成验证，再更新 Cookie 后重试。",
-        10001 or -100 => "登录状态无效或过期。请重新登录对应站点，粘贴新的 Cookie，并检查 UID 与 Server ID。",
-        -345 => "请求被拒绝。请核对区服、Cookie、UID、Server ID 及当前版本的高级接口参数。",
+        1034 or -3101 => "服务器要求人工验证。请在「账号管理」打开对应官方站点，按页面提示完成验证，再刷新便笺。",
+        10001 or -100 or -101 => "登录状态无效或过期，请在「账号管理」重新登录对应站点。",
+        -345 => "请求被拒绝。请检查区服和高级接口参数，并留意官方页面的验证提示。",
         null when result.HttpStatus == 404 => "未找到便笺接口。请在高级参数中选择另一条已知接口并保存，再手动刷新。",
         null when result.HttpStatus is < 200 or >= 300 => "便笺接口暂不可用，请核对接口选项或稍后重试。",
         null or 0 => "服务器未返回可识别的便笺数据，请核对接口选项和登录状态。",

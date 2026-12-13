@@ -52,6 +52,10 @@ public sealed class UigfService : IUigfService
         foreach (var account in document.Nap)
         {
             GachaJson.ValidateAccount(account);
+            if (account.List.Any(pull => !GachaPool.SupportsUigf(pull.GachaType)))
+            {
+                throw new InvalidDataException("UIGF v4.2 的《绝区零》字段仅支持频段 1、2、3、5。");
+            }
         }
         return document;
     }

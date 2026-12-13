@@ -27,23 +27,6 @@ public partial class SettingsPage : Page
         }
     }
 
-    private void BrowseXxmi(object sender, RoutedEventArgs e)
-    {
-        if (LaunchPathDialogs.PickExecutable(Window.GetWindow(this), "选择 XXMI 启动器",
-            LauncherService.XxmiExecutableName, viewModel.Launch.XxmiLauncherPath) is { } path)
-        {
-            viewModel.Launch.XxmiLauncherPath = path;
-        }
-    }
-
-    private void BrowseMods(object sender, RoutedEventArgs e)
-    {
-        if (LaunchPathDialogs.PickMods(Window.GetWindow(this), viewModel.Launch.ModsDirectory) is { } path)
-        {
-            viewModel.Launch.ModsDirectory = path;
-        }
-    }
-
     private async void ExportSettings(object sender, RoutedEventArgs e)
     {
         if (viewModel.ExportSettingsCommand.IsRunning)

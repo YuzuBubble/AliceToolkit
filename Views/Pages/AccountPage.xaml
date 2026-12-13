@@ -4,84 +4,87 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
       xmlns:models="clr-namespace:AliceToolkit.Models"
-      Title="账号管理"
-      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-      Loaded="OnLoaded">
-    <ScrollViewer Style="{StaticResource PageScroller}">
+      Title="账号管理" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Loaded="OnLoaded">
+    <ScrollViewer Style="{StaticResource PageScroller}" Background="Transparent">
         <StackPanel Style="{StaticResource PageContent}">
-            <TextBlock Text="账号管理" Style="{StaticResource PageHeading}" />
+            <DockPanel Style="{StaticResource PageHeader}">
+                <TextBlock Text="账号管理" Style="{StaticResource PageTitle}" />
+            </DockPanel>
 
-            <controls:CardGrid MinimumColumnWidth="340" Spacing="{StaticResource ColumnSpacing}">
-                <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <TextBlock Text="本地账号档案" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
-                        <TextBlock Text="{Binding ActiveProfileDisplay}" Margin="0,0,0,8" />
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Content="新建档案" Command="{Binding NewProfileCommand}" Margin="8,0,0,0" />
-                            <ComboBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedProfile}"
-                                      DisplayMemberPath="DisplayName" AutomationProperties.Name="账号档案" />
-                        </DockPanel>
-
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,8,0">
-                                <Label Content="备注" Target="{Binding ElementName=RemarkInput}" />
-                                <ui:TextBox x:Name="RemarkInput" Text="{Binding Remark, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                                <Label Content="UID（可选）" Target="{Binding ElementName=UidInput}" />
-                                <ui:TextBox x:Name="UidInput" Text="{Binding Uid, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </Grid>
-                        <Label Content="区服" Target="{Binding ElementName=RegionPicker}" />
-                        <ComboBox x:Name="RegionPicker" SelectedValuePath="Tag" SelectedValue="{Binding Region}">
-                            <ComboBoxItem Content="国服 · 米游社" Tag="{x:Static models:NoteRegion.Mainland}" />
-                            <ComboBoxItem Content="国际服 · HoYoLAB" Tag="{x:Static models:NoteRegion.Overseas}" />
-                        </ComboBox>
-
-                        <WrapPanel Margin="0,12,0,0">
-                            <ui:Button Content="保存档案" Command="{Binding SaveProfileCommand}" Margin="0,0,8,6" />
-                            <ui:Button Content="选用此档案" Command="{Binding UseProfileCommand}"
-                                       IsEnabled="{Binding HasSelection}" Margin="0,0,8,6" />
-                            <ui:Button Content="移除档案" Click="RemoveProfile" IsEnabled="{Binding HasSelection}" Margin="0,0,8,6" />
-                        </WrapPanel>
-                        <TextBlock Text="档案用于辨认账号。请在对应区服的游戏客户端完成登录和账号切换。"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,8" />
-                        <ui:Button Content="打开游戏登录入口" Appearance="Primary" Command="{Binding OpenGameLoginCommand}" />
-                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,20">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Style="{StaticResource IconBadge}">
+                            <ui:SymbolIcon Symbol="PersonAccounts24" Style="{StaticResource BadgeSymbol}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="已绑定角色" Style="{StaticResource SectionHeading}" />
+                            <TextBlock Text="{Binding ActiveAccountDisplay}" Style="{StaticResource CaptionCopy}" />
+                        </StackPanel>
                     </StackPanel>
+                    <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberPath="DisplayName"
+                              AutomationProperties.Name="已绑定的米游社和 HoYoLAB 角色" />
+                    <WrapPanel Margin="0,12,0,0" IsEnabled="{Binding HasSelection}">
+                        <ui:Button Content="设为默认角色" Icon="{ui:SymbolIcon CheckmarkCircle24}" Appearance="Primary"
+                                   Command="{Binding UseSelectedAccountCommand}" Margin="0,0,8,6" />
+                        <ui:Button Content="移除绑定" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger"
+                                   Click="RemoveAccount" Margin="0,0,0,6" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusCopy}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="添加账号" Style="{StaticResource SectionLabel}" />
+            <controls:CardGrid MinimumColumnWidth="300" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,14">
+                <Border Style="{StaticResource ColumnCard}">
+                    <DockPanel>
+                        <Border Style="{StaticResource IconBadge}" DockPanel.Dock="Left" VerticalAlignment="Top">
+                            <ui:SymbolIcon Symbol="Phone24" Style="{StaticResource BadgeSymbol}" />
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="米游社" Style="{StaticResource SectionHeading}" />
+                            <TextBlock Text="绑定国服角色，读取便笺与调频记录。" Style="{StaticResource SecondaryCopy}" Margin="0,4,0,14" />
+                            <ui:Button Content="扫码或手机验证码登录" Appearance="Primary" Click="OpenLogin"
+                                       HorizontalAlignment="Left" Tag="{x:Static models:NoteRegion.Mainland}" />
+                        </StackPanel>
+                    </DockPanel>
                 </Border>
-
                 <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <ui:Button DockPanel.Dock="Right" Content="重新扫描" Command="{Binding RefreshRegistryCommand}" />
-                            <TextBlock Text="注册表诊断" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
-                        </DockPanel>
-                        <TextBlock Text="{Binding RegistryPath}" FontFamily="Consolas" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding DiagnosticStatus}" TextWrapping="Wrap" Margin="0,6,0,8"
-                                   AutomationProperties.LiveSetting="Polite" />
-                        <ListView ItemsSource="{Binding RegistryEntries}" Height="252"
-                                  Style="{StaticResource RecordList}" ItemContainerStyle="{StaticResource RecordListItem}"
-                                  AutomationProperties.Name="注册表键名列表">
-                            <ListView.ItemTemplate>
-                                <DataTemplate DataType="{x:Type models:RegistryEntryName}">
-                                    <DockPanel Margin="0,3">
-                                        <TextBlock DockPanel.Dock="Left" Width="68" Text="{Binding Category}"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock Text="{Binding Name}" FontFamily="Consolas"
-                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                    </StackPanel>
+                    <DockPanel>
+                        <Border Style="{StaticResource IconBadge}" DockPanel.Dock="Left" VerticalAlignment="Top">
+                            <ui:SymbolIcon Symbol="Globe24" Style="{StaticResource BadgeSymbol}" />
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="HoYoLAB" Style="{StaticResource SectionHeading}" />
+                            <TextBlock Text="绑定国际服角色，读取实时便笺。" Style="{StaticResource SecondaryCopy}" Margin="0,4,0,14" />
+                            <ui:Button Content="登录 HoYoLAB" Click="OpenLogin" HorizontalAlignment="Left"
+                                       Tag="{x:Static models:NoteRegion.Overseas}" />
+                        </StackPanel>
+                    </DockPanel>
                 </Border>
             </controls:CardGrid>
+
+            <Expander Header="手动绑定 HoYoLAB" Margin="0,0,0,12">
+                <StackPanel Margin="0,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,10,0">
+                            <Label Content="UID" Target="{Binding ElementName=ManualUid}" />
+                            <ui:TextBox x:Name="ManualUid" Text="{Binding ManualUid, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <Label Content="Server ID" Target="{Binding ElementName=ManualServer}" />
+                            <ui:TextBox x:Name="ManualServer" Text="{Binding ManualServerId, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                    <Label Content="HoYoLAB Cookie" Target="{Binding ElementName=ManualCookie}" Margin="0,8,0,0" />
+                    <PasswordBox x:Name="ManualCookie" Style="{StaticResource SecretInput}" AutomationProperties.Name="HoYoLAB Cookie" />
+                    <ui:Button Content="保存 HoYoLAB 绑定" Icon="{ui:SymbolIcon Save24}" Margin="0,12,0,0" Click="SaveManualBinding" />
+                </StackPanel>
+            </Expander>
         </StackPanel>
     </ScrollViewer>
 </Page>

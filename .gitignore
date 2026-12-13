@@ -4,3 +4,6 @@
 *.user
 *.suo
 memory/
+/Assets/GameMedia/announcements/
+/Assets/GameMedia/icons/
+/Tools/XXMI/

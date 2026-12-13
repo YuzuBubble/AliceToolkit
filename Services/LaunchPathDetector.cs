@@ -10,9 +10,12 @@ internal static class LaunchPathDetector
 {
     public static LaunchPaths Detect(LaunchPaths current)
     {
+        var bundledRoot = Path.Combine(AppContext.BaseDirectory, "Tools", "XXMI");
+        var bundledLauncher = Path.Combine(bundledRoot, "Resources", "Bin", LauncherService.XxmiExecutableName);
         var defaultXxmi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XXMI Launcher");
         var xxmi = FirstExecutable(LauncherService.XxmiExecutableName,
             current.XxmiExecutable,
+            bundledLauncher,
             ReadAppPath(LauncherService.XxmiExecutableName),
             Path.Combine(defaultXxmi, "Resources", "Bin", LauncherService.XxmiExecutableName),
             Path.Combine(AppContext.BaseDirectory, "XXMI Launcher", "Resources", "Bin", LauncherService.XxmiExecutableName));
@@ -23,8 +26,9 @@ internal static class LaunchPathDetector
             current.GameExecutable, ReadAppPath(LauncherService.GameExecutableName), imported.GameExecutable)
             ?? CommonGameExecutables().FirstOrDefault(File.Exists);
 
-        var mods = FirstModsDirectory(current.ModsDirectory, imported.ModsDirectory,
-            Path.Combine(xxmiRoot, "ZZMI", "Mods"));
+        var mods = string.Equals(xxmi, bundledLauncher, StringComparison.OrdinalIgnoreCase)
+            ? FirstModsDirectory(imported.ModsDirectory) ?? Path.Combine(bundledRoot, "ZZMI", "Mods")
+            : FirstModsDirectory(current.ModsDirectory, imported.ModsDirectory, Path.Combine(xxmiRoot, "ZZMI", "Mods"));
         return new LaunchPaths(game ?? current.GameExecutable, xxmi ?? current.XxmiExecutable, mods ?? current.ModsDirectory);
     }
 

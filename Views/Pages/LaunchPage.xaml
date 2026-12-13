@@ -3,166 +3,116 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:models="clr-namespace:AliceToolkit.Models"
-      xmlns:controls="clr-namespace:AliceToolkit.Views.Controls"
-      Title="启动与补丁"
-      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-      Loaded="OnLoaded">
-    <ScrollViewer Style="{StaticResource PageScroller}">
-        <StackPanel Style="{StaticResource PageContent}">
-            <DockPanel Margin="0,0,0,16">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <ui:Button Content="保存设置" Command="{Binding SaveSettingsCommand}" Margin="0,0,8,0" />
-                    <ui:Button Content="启动" Icon="{ui:SymbolIcon Play24}" Appearance="Primary" Command="{Binding StartGameCommand}" />
-                </StackPanel>
-                <TextBlock Text="启动与补丁" Style="{StaticResource PageHeading}" Margin="0" />
-            </DockPanel>
-
-            <Border Style="{StaticResource ContentCard}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
-                        <ui:Button DockPanel.Dock="Right" Content="刷新渠道" Command="{Binding RefreshChannelCommand}"
-                                   IsEnabled="{Binding CanEditChannel}" />
-                        <TextBlock Text="客户端渠道" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <TextBlock Text="{Binding ChannelStatus.Detail}" Style="{StaticResource SecondaryCopy}"
-                               AutomationProperties.LiveSetting="Polite" Margin="0,0,0,8" />
-                    <WrapPanel>
-                        <ComboBox Width="165" Margin="0,0,8,6" IsEnabled="{Binding CanEditChannel}"
-                                  AutomationProperties.Name="目标客户端渠道"
-                                  SelectedValuePath="Tag" SelectedValue="{Binding TargetChannel}">
-                            <ComboBoxItem Content="按当前渠道启动" Tag="{x:Static models:GameChannel.Current}" />
-                            <ComboBoxItem Content="官服" Tag="{x:Static models:GameChannel.Official}" />
-                            <ComboBoxItem Content="B 服" Tag="{x:Static models:GameChannel.Bilibili}" />
-                        </ComboBox>
-                        <ui:Button Content="仅切换" Command="{Binding SwitchChannelCommand}" Margin="0,0,8,6" />
-                        <ui:Button Content="恢复中断切换" Command="{Binding RecoverChannelCommand}" Margin="0,0,0,6" />
-                    </WrapPanel>
-                    <TextBlock Text="纯净启动会先应用所选渠道。切换前请退出游戏与其启动器。"
-                               Style="{StaticResource SecondaryCopy}" />
-                    <TextBlock Text="{Binding ChannelOperation}" Style="{StaticResource StatusCopy}"
-                               AutomationProperties.LiveSetting="Polite" />
-                </StackPanel>
-            </Border>
-
-            <controls:CardGrid MinimumColumnWidth="295" Spacing="{StaticResource ColumnSpacing}" Margin="0,0,0,12">
-                <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <ui:Button DockPanel.Dock="Right" Content="自动检测" Command="{Binding DetectPathsCommand}"
-                                       IsEnabled="{Binding CanEditChannel}" />
-                            <TextBlock VerticalAlignment="Center" Text="游戏路径" Style="{StaticResource SectionHeading}" />
-                        </DockPanel>
-                        <Label Content="游戏主程序" Target="{Binding ElementName=GamePath}" />
-                        <DockPanel Margin="0,0,0,9" IsEnabled="{Binding CanEditChannel}">
-                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseGame" />
-                            <ui:TextBox x:Name="GamePath"
-                                        PlaceholderText="ZenlessZoneZero.exe"
-                                        Text="{Binding GameExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
-                        <Label Content="XXMI 启动器" Target="{Binding ElementName=XxmiPath}" />
-                        <DockPanel Margin="0,0,0,9">
-                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseXxmi" />
-                            <ui:TextBox x:Name="XxmiPath"
-                                        PlaceholderText="XXMI Launcher.exe"
-                                        Text="{Binding XxmiLauncherPath, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
-                        <Label Content="ZZMI Mods" Target="{Binding ElementName=ModsPath}" />
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="浏览…" Click="BrowseMods" />
-                            <ui:TextBox x:Name="ModsPath"
-                                        PlaceholderText="例如 XXMI Launcher\ZZMI\Mods"
-                                        Text="{Binding ModsDirectory, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
-                        <Label Content="命令行预览" Target="{Binding ElementName=Preview}" Margin="0,9,0,0" />
-                        <ui:TextBox x:Name="Preview" FontFamily="Consolas" IsReadOnly="True"
-                                    Text="{Binding CommandPreview, Mode=OneWay}"
-                                    TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="100" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource ColumnCard}">
-                    <StackPanel>
-                        <TextBlock Text="启动参数" Style="{StaticResource SectionHeading}" Margin="0,0,0,10" />
-                        <Label Content="启动模式" Target="{Binding ElementName=LaunchMode}" />
-                        <ComboBox x:Name="LaunchMode" HorizontalAlignment="Stretch" SelectedValuePath="Tag" SelectedValue="{Binding Mode}">
-                            <ComboBoxItem Content="纯净官方启动" Tag="{x:Static models:GameLaunchMode.Official}" />
-                            <ComboBoxItem Content="XXMI 静默注入启动" Tag="{x:Static models:GameLaunchMode.Xxmi}" />
-                        </ComboBox>
-                        <TextBlock Text="XXMI 使用其 ZZMI 设置中的游戏路径。转发游戏参数需 v2.4.6 或更新版本，并选择 Direct。"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,8" />
-
-                        <WrapPanel Margin="0,0,0,8">
-                            <CheckBox Content="无边框窗口" Margin="0,6,18,6" IsChecked="{Binding PopupWindow}" />
-                            <CheckBox Content="自定义分辨率" Margin="0,6,10,6" IsChecked="{Binding UseCustomResolution}" />
-                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding UseCustomResolution}">
-                                <ui:TextBox Width="64" Text="{Binding ScreenWidth, UpdateSourceTrigger=PropertyChanged}"
-                                            AutomationProperties.Name="屏幕宽度" />
-                                <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" />
-                                <ui:TextBox Width="64" Text="{Binding ScreenHeight, UpdateSourceTrigger=PropertyChanged}"
-                                            AutomationProperties.Name="屏幕高度" />
-                            </StackPanel>
-                        </WrapPanel>
-
-                        <Label Content="额外参数" Target="{Binding ElementName=ExtraArguments}" />
-                        <ui:TextBox x:Name="ExtraArguments" PlaceholderText="包含空格的值请用双引号括起"
-                                    Text="{Binding ExtraArguments, UpdateSourceTrigger=PropertyChanged}" />
-
-                    </StackPanel>
-                </Border>
-            </controls:CardGrid>
-            <TextBlock Text="{Binding LaunchStatus}" Style="{StaticResource StatusCopy}" Margin="2,0,0,12"
-                       AutomationProperties.LiveSetting="Polite" />
-
-            <Border Style="{StaticResource ContentCard}" Margin="0">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
-                        <ui:Button DockPanel.Dock="Right" Content="扫描 Mods" Command="{Binding ReloadModsCommand}"
-                                   IsEnabled="{Binding CanModifyMods}" />
-                        <TextBlock Text="ZZMI 补丁" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <TextBlock Text="开关按 INI 文件生效。游戏运行中切换后，回到游戏按 F10 重载（ZZMI 默认键位）。"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="常用标签包括 blur、fade、transparency、uid 和虚化。"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-
-                    <DockPanel Margin="0,0,0,8">
-                        <CheckBox DockPanel.Dock="Right" Margin="10,0,0,0" Content="仅看常用标签"
-                                  IsChecked="{Binding TaggedOnly}" VerticalAlignment="Center" />
-                        <ui:TextBox PlaceholderText="搜索模组、相对路径或标签"
-                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                    AutomationProperties.Name="搜索补丁" />
-                    </DockPanel>
-
-                    <ListView ItemsSource="{Binding VisibleMods}" Height="238" IsEnabled="{Binding CanModifyMods}"
-                              Style="{StaticResource RecordList}" ItemContainerStyle="{StaticResource RecordListItem}"
-                              VirtualizingPanel.IsVirtualizing="True">
-                        <ListView.ItemTemplate>
-                            <DataTemplate DataType="{x:Type models:ModIni}">
-                                <Grid Margin="0,3">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="3*" />
-                                        <ColumnDefinition Width="5*" />
-                                        <ColumnDefinition Width="106" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Name}" />
-                                        <TextBlock Text="{Binding Tags}" TextTrimming="CharacterEllipsis"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding RelativePath}" ToolTip="{Binding RelativePath}"
-                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <ui:ToggleSwitch Grid.Column="2" IsChecked="{Binding Enabled, Mode=OneWay}" Click="ToggleMod"
-                                                     IsEnabled="{Binding CanToggle}" OffContent="禁用" OnContent="启用"
-                                                     AutomationProperties.Name="{Binding RelativePath}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                    <TextBlock Text="{Binding ModsStatus}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               AutomationProperties.LiveSetting="Polite" />
-                </StackPanel>
-            </Border>
+      Title="游戏启动" Foreground="{DynamicResource TextBrush}" Loaded="OnLoaded">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <DockPanel Margin="18,14,18,14">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="保存设置" Style="{StaticResource OutlineButton}" Command="{Binding SaveSettingsCommand}" Margin="0,0,8,0" />
+                <Button Content="启动游戏" Style="{StaticResource AccentButton}" Command="{Binding StartGameCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="启动游戏" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="选择游戏渠道与显示选项" Style="{StaticResource CaptionText}" Margin="8,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock Text="{Binding ChannelOperation}" Style="{StaticResource StatusCopy}" />
+            <TextBlock Text="{Binding LaunchStatus}" Style="{StaticResource StatusCopy}" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
-    </ScrollViewer>
+        <TabControl ItemContainerStyle="{StaticResource ShellTabStyle}">
+            <TabItem Header="游戏配置">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,12,0,0" IsEnabled="{Binding CanEditChannel}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="客户端" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
+                                <Label Content="游戏渠道" Target="{Binding ElementName=ChannelPicker}" />
+                                <ComboBox x:Name="ChannelPicker" HorizontalAlignment="Stretch"
+                                          SelectedValuePath="Tag" SelectedValue="{Binding TargetChannel}">
+                                    <ComboBoxItem Content="按当前渠道启动" Tag="{x:Static models:GameChannel.Current}" />
+                                    <ComboBoxItem Content="国服 · 官服" Tag="{x:Static models:GameChannel.Official}" />
+                                    <ComboBoxItem Content="国服 · B 服" Tag="{x:Static models:GameChannel.Bilibili}" />
+                                </ComboBox>
+                                <TextBlock Text="{Binding ChannelStatus.Detail}" Style="{StaticResource StatusCopy}" />
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button Content="刷新渠道" Style="{StaticResource OutlineButton}" Command="{Binding RefreshChannelCommand}" Margin="0,0,8,0" />
+                                    <Button Content="仅切换渠道" Style="{StaticResource OutlineButton}" Command="{Binding SwitchChannelCommand}" Margin="0,0,8,0" />
+                                    <Button Content="恢复中断切换" Style="{StaticResource OutlineButton}" Command="{Binding RecoverChannelCommand}"
+                                            Visibility="{Binding ChannelStatus.NeedsRecovery, Converter={StaticResource BoolToVis}}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="游戏窗口" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
+                                <ui:ToggleSwitch Content="无边框窗口" IsChecked="{Binding PopupWindow}" Margin="0,6" />
+                                <ui:ToggleSwitch Content="自定义分辨率" IsChecked="{Binding UseCustomResolution}" Margin="0,6" />
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" IsEnabled="{Binding UseCustomResolution}">
+                                    <ui:TextBox Text="{Binding ScreenWidth, UpdateSourceTrigger=PropertyChanged}" Width="100"
+                                                AutomationProperties.Name="宽度" />
+                                    <TextBlock Text="×" VerticalAlignment="Center" Margin="8,0" />
+                                    <ui:TextBox Text="{Binding ScreenHeight, UpdateSourceTrigger=PropertyChanged}" Width="100"
+                                                AutomationProperties.Name="高度" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="视觉补丁">
+                <DockPanel Margin="0,12,0,0">
+                    <Border DockPanel.Dock="Top" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                        <DockPanel IsEnabled="{Binding CanEditChannel}">
+                            <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding UseVisualPatches}"
+                                             AutomationProperties.Name="启用视觉补丁启动" />
+                            <StackPanel>
+                                <TextBlock Text="启用视觉补丁" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{Binding VisualPatchStatus}" Style="{StaticResource CaptionText}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                                <Button Content="刷新列表" DockPanel.Dock="Right" Style="{StaticResource OutlineButton}"
+                                        Command="{Binding ReloadModsCommand}" />
+                                <TextBlock Text="补丁列表" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ui:TextBox DockPanel.Dock="Top" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="搜索补丁名称或标签" Margin="0,0,0,8" />
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding ModsStatus}" Style="{StaticResource StatusCopy}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanModifyMods}">
+                                <ItemsControl ItemsSource="{Binding VisibleMods}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="6" Padding="10,7" Margin="0,0,0,6" Background="{DynamicResource InsetBrush}">
+                                                <DockPanel>
+                                                    <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled, Mode=OneWay}"
+                                                                     IsEnabled="{Binding CanToggle}" Click="ToggleMod"
+                                                                     AutomationProperties.Name="{Binding RelativePath}" />
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Tags}" Style="{StaticResource CaptionText}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Page>

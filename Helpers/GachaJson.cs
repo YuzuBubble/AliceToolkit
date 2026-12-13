@@ -69,7 +69,7 @@ internal static class GachaJson
 
         if (!GachaPool.All.Any(pool => pool.Code == pull.GachaType))
         {
-            throw new InvalidDataException("记录的 gacha_type 不属于 UIGF v4 的绝区零频段 1、2、3、5。");
+            throw new InvalidDataException("记录的 gacha_type 不属于已支持的绝区零频段。");
         }
 
         if (!DateTime.TryParseExact(pull.Time, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
