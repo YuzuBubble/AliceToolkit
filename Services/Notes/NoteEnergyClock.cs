@@ -30,7 +30,4 @@ public static class NoteEnergyClock
         }
         return new NoteEnergyState(current, limit, remaining);
     }
-
-    public static NoteSnapshot Mock(DateTimeOffset now) => new(now, 219, 240, 20 * RecoverySecondsPerPoint + 5,
-        "已刮", "经营中", new NoteProgress(300, 400), new NoteProgress(1, 2), IsMock: true);
 }

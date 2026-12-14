@@ -5,9 +5,9 @@ namespace AliceToolkit.Services.Notes;
 
 public sealed class DesktopNoteNotifier : INoteNotifier
 {
-    public void ShowThresholdReached(NoteEnergyState energy, int threshold, bool isMock)
+    public void ShowThresholdReached(NoteEnergyState energy, int threshold)
     {
-        var title = isMock ? "爱丽丝工具箱 · Mock 电量提醒" : "爱丽丝工具箱 · 电量提醒";
+        var title = "爱丽丝工具箱 · 电量提醒";
         var message = $"当前电量 {new NoteProgress(energy.Current, energy.Limit).Display}，已达到提醒阈值 {threshold}。";
         if (Application.Current?.MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } owner)
         {

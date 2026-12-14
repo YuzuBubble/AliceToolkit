@@ -28,11 +28,13 @@ public partial class CommunitySignInWindow : FluentWindow
     private string? verifiedCookie;
     private bool ready;
     private bool busy;
+    private readonly bool verificationMode;
     private bool closed;
     private int navigationVersion;
 
-    public CommunitySignInWindow(NoteRegion region, ICommunityRoleClient roles, CommunityAccountsViewModel accounts)
+    public CommunitySignInWindow(NoteRegion region, ICommunityRoleClient roles, CommunityAccountsViewModel accounts, bool verify = false)
     {
+        verificationMode = verify;
         this.region = region;
         this.roles = roles;
         this.accounts = accounts;
@@ -44,7 +46,12 @@ public partial class CommunitySignInWindow : FluentWindow
         LoginInstructions.Text = region == NoteRegion.Mainland
             ? "点米游社网页右上角的头像，选择 App 扫码或手机验证码。遇到人机验证时请按网页提示完成。"
             : "在 HoYoLAB 官方网页用账号或邮箱登录。遇到人机验证时请按网页提示完成。";
-        SiteAddress.Text = site.Home.IdnHost;
+        if (verify)
+        {
+            Title = $"{site.Name} 官方战绩验证";
+            LoginInstructions.Text = "请登录所选角色对应的账号，按官方页面提示验证。完成后读取角色并更新绑定，再回到原页面手动刷新。";
+        }
+        SiteAddress.Text = (verify ? site.VerificationPage : site.Home).IdnHost;
     }
 
     private void OnBrowserSizeChanged(object sender, SizeChangedEventArgs e) =>
@@ -80,7 +87,7 @@ public partial class CommunitySignInWindow : FluentWindow
             core.DownloadStarting += (_, args) => args.Cancel = true;
             core.PermissionRequested += (_, args) => args.State = CoreWebView2PermissionState.Deny;
             core.ProcessFailed += OnBrowserProcessFailed;
-            core.Navigate(site.Home.AbsoluteUri);
+            core.Navigate((verificationMode ? site.VerificationPage : site.Home).AbsoluteUri);
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -139,6 +146,11 @@ public partial class CommunitySignInWindow : FluentWindow
         ResetRoles();
         UpdateButtons();
         StatusText.Text = "官方页面已中断。请关闭窗口后重新打开。";
+    }
+
+    private void OpenHome(object sender, RoutedEventArgs e)
+    {
+        if (!busy && !closed) Browser.CoreWebView2?.Navigate(site.Home.AbsoluteUri);
     }
 
     private void OpenVerification(object sender, RoutedEventArgs e)
@@ -299,6 +311,7 @@ public partial class CommunitySignInWindow : FluentWindow
     private void UpdateButtons()
     {
         ReadRolesButton.IsEnabled = ready && !busy;
+        HomeButton.IsEnabled = Browser.CoreWebView2 is not null && !busy;
         VerificationButton.IsEnabled = ready && !busy;
         RolePicker.IsEnabled = ready && !busy && verifiedCookie is not null;
         BindButton.IsEnabled = RolePicker.IsEnabled && RolePicker.SelectedItem is CommunityRole;

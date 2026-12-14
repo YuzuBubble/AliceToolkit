@@ -25,54 +25,270 @@
         <TabControl ItemContainerStyle="{StaticResource ShellTabStyle}">
             <TabItem Header="游戏配置">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="0,12,0,0" IsEnabled="{Binding CanEditChannel}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Margin="0,12,0,0"
+                                IsEnabled="{Binding CanEditChannel}">
+
+                        <!-- 切换服务器 -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="客户端" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
-                                <TextBlock Text="{Binding GameExecutablePath}" TextWrapping="Wrap" Style="{StaticResource StatusCopy}" />
-                                <Label Content="另一套客户端 · 国服 / 国际服" Target="{Binding ElementName=AlternatePath}" />
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="浏览" Click="BrowseAlternate" Style="{StaticResource OutlineButton}" Margin="6,0,0,0" />
-                                    <ui:TextBox x:Name="AlternatePath" PlaceholderText="选择另一套 ZenlessZoneZero.exe" Text="{Binding AlternateGamePath, UpdateSourceTrigger=PropertyChanged}" />
-                                </DockPanel>
-                                <Button Content="切换国服 / 国际服" Command="{Binding SwapClientCommand}" Style="{StaticResource OutlineButton}" Margin="0,8,0,4" />
-                                <TextBlock Text="切换并保存路径，恢复纯净启动。国际服需独立安装且配置标明 nap_global。" TextWrapping="Wrap" Style="{StaticResource StatusCopy}" />
-                                <Label Content="游戏渠道" Target="{Binding ElementName=ChannelPicker}" />
-                                <ComboBox x:Name="ChannelPicker" HorizontalAlignment="Stretch"
-                                          SelectedValuePath="Tag" SelectedValue="{Binding TargetChannel}">
-                                    <ComboBoxItem Content="按当前渠道启动" Tag="{x:Static models:GameChannel.Current}" />
-                                    <ComboBoxItem Content="国服 · 官服" Tag="{x:Static models:GameChannel.Official}" />
-                                    <ComboBoxItem Content="国服 · B 服" Tag="{x:Static models:GameChannel.Bilibili}" />
-                                </ComboBox>
-                                <TextBlock Text="{Binding ChannelStatus.Detail}" Style="{StaticResource StatusCopy}" />
-                                <WrapPanel Margin="0,10,0,0">
-                                    <Button Content="刷新渠道" Style="{StaticResource OutlineButton}" Command="{Binding RefreshChannelCommand}" Margin="0,0,8,0" />
-                                    <Button Content="仅切换渠道" Style="{StaticResource OutlineButton}" Command="{Binding SwitchChannelCommand}" Margin="0,0,8,0" />
-                                    <Button Content="恢复中断切换" Style="{StaticResource OutlineButton}" Command="{Binding RecoverChannelCommand}"
-                                            Visibility="{Binding ChannelStatus.NeedsRecovery, Converter={StaticResource BoolToVis}}" />
-                                </WrapPanel>
+                                <Grid MinHeight="48">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="&#xE8AB;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="22"
+                                               Width="28"
+                                               TextAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Margin="0,0,14,0" />
+
+                                    <StackPanel Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,20,0">
+                                        <TextBlock Text="切换服务器"
+                                                   Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="{Binding ChannelStatus.Detail}"
+                                                   Style="{StaticResource CaptionText}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,4,0,0"
+                                                   AutomationProperties.LiveSetting="Polite" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="2"
+                                            Content="切换"
+                                            Style="{StaticResource OutlineButton}"
+                                            Command="{Binding SwitchChannelCommand}"
+                                            VerticalAlignment="Center"
+                                            MinWidth="80"
+                                            Margin="0,0,8,0" />
+
+                                    <ComboBox Grid.Column="3"
+                                              x:Name="ChannelPicker"
+                                              Width="176"
+                                              VerticalAlignment="Center"
+                                              HorizontalContentAlignment="Left"
+                                              SelectedValuePath="Tag"
+                                              SelectedValue="{Binding TargetChannel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              AutomationProperties.Name="目标服务器">
+                                        <ComboBoxItem Content="按当前渠道启动"
+                                                      Tag="{x:Static models:GameChannel.Current}" />
+                                        <ComboBoxItem Content="国服 · 官服"
+                                                      Tag="{x:Static models:GameChannel.Official}" />
+                                        <ComboBoxItem Content="国服 · B 服"
+                                                      Tag="{x:Static models:GameChannel.Bilibili}" />
+                                        <ComboBoxItem Content="国际服"
+                                                      Tag="{x:Static models:GameChannel.International}" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <!-- 中断切换恢复 -->
+                                <Border Background="{DynamicResource InsetBrush}"
+                                        CornerRadius="6"
+                                        Padding="12,10"
+                                        Margin="0,12,0,0"
+                                        Visibility="{Binding ChannelStatus.NeedsRecovery, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right"
+                                                Content="恢复中断切换"
+                                                Style="{StaticResource OutlineButton}"
+                                                Command="{Binding RecoverChannelCommand}"
+                                                VerticalAlignment="Center"
+                                                Margin="12,0,0,0" />
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE7BA;"
+                                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="16"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,10,0" />
+                                            <TextBlock Text="检测到未完成的服务器切换"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border Height="1"
+                                        Background="{DynamicResource InsetBrush}"
+                                        Margin="0,14,0,10" />
+
+                                <!-- 客户端管理 -->
+                                <Expander IsExpanded="False"
+                                          HorizontalContentAlignment="Stretch"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          Padding="0">
+                                    <Expander.Header>
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE8B7;"
+                                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="16"
+                                                       VerticalAlignment="Center"
+                                                       Margin="4,0,10,0" />
+                                            <TextBlock Text="客户端管理"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Expander.Header>
+
+                                    <Border Background="{DynamicResource InsetBrush}"
+                                            CornerRadius="6"
+                                            Padding="14"
+                                            Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,8">
+                                                <Button DockPanel.Dock="Right"
+                                                        Content="刷新渠道"
+                                                        Style="{StaticResource OutlineButton}"
+                                                        Command="{Binding RefreshChannelCommand}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="12,0,0,0" />
+
+                                                <TextBlock Text="当前客户端"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            </DockPanel>
+
+                                            <TextBlock Text="{Binding GameExecutablePath}"
+                                                       Style="{StaticResource StatusCopy}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,0,0,16" />
+
+                                            <Label Content="备用客户端 · 国服 / 国际服"
+                                                   Target="{Binding ElementName=AlternatePath}"
+                                                   FontWeight="SemiBold"
+                                                   Padding="0"
+                                                   Margin="0,0,0,8" />
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <ui:TextBox Grid.Column="0"
+                                                            x:Name="AlternatePath"
+                                                            PlaceholderText="选择另一套 ZenlessZoneZero.exe"
+                                                            Text="{Binding AlternateGamePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                            VerticalAlignment="Center"
+                                                            AutomationProperties.Name="备用客户端路径" />
+
+                                                <Button Grid.Column="1"
+                                                        Content="浏览"
+                                                        Click="BrowseAlternate"
+                                                        Style="{StaticResource OutlineButton}"
+                                                        VerticalAlignment="Center"
+                                                        MinWidth="80"
+                                                        Margin="8,0,0,0" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </Expander>
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+
+                        <!-- 游戏窗口 -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="游戏窗口" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
-                                <ui:ToggleSwitch Content="无边框窗口" IsChecked="{Binding PopupWindow}" Margin="0,6" />
-                                <ui:ToggleSwitch Content="自定义分辨率" IsChecked="{Binding UseCustomResolution}" Margin="0,6" />
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" IsEnabled="{Binding UseCustomResolution}">
-                                    <ui:TextBox Text="{Binding ScreenWidth, UpdateSourceTrigger=PropertyChanged}" Width="100"
-                                                AutomationProperties.Name="宽度" />
-                                    <TextBlock Text="×" VerticalAlignment="Center" Margin="8,0" />
-                                    <ui:TextBox Text="{Binding ScreenHeight, UpdateSourceTrigger=PropertyChanged}" Width="100"
-                                                AutomationProperties.Name="高度" />
+                                <StackPanel Orientation="Horizontal"
+                                            MinHeight="32"
+                                            Margin="0,0,0,12">
+                                    <TextBlock Text="&#xE7F4;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="22"
+                                               Width="28"
+                                               TextAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Margin="0,0,14,0" />
+
+                                    <TextBlock Text="游戏窗口"
+                                               Style="{StaticResource CardTitle}"
+                                               VerticalAlignment="Center" />
                                 </StackPanel>
+
+                                <Border Height="1"
+                                        Background="{DynamicResource InsetBrush}"
+                                        Margin="0,0,0,4" />
+
+                                <!-- 无边框窗口 -->
+                                <Grid MinHeight="52">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="无边框窗口"
+                                               VerticalAlignment="Center"
+                                               Margin="42,0,12,0" />
+
+                                    <ui:ToggleSwitch Grid.Column="1"
+                                                     IsChecked="{Binding PopupWindow, Mode=TwoWay}"
+                                                     VerticalAlignment="Center"
+                                                     HorizontalAlignment="Right"
+                                                     AutomationProperties.Name="无边框窗口" />
+                                </Grid>
+
+                                <Border Height="1"
+                                        Background="{DynamicResource InsetBrush}"
+                                        Margin="42,0,0,0" />
+
+                                <!-- 自定义分辨率 -->
+                                <Grid MinHeight="52">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="自定义分辨率"
+                                               VerticalAlignment="Center"
+                                               Margin="42,0,12,0" />
+
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                IsEnabled="{Binding UseCustomResolution}"
+                                                Margin="0,0,20,0">
+                                        <ui:TextBox Width="96"
+                                                    Text="{Binding ScreenWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    HorizontalContentAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="宽度" />
+
+                                        <TextBlock Text="×"
+                                                   FontSize="16"
+                                                   VerticalAlignment="Center"
+                                                   Margin="10,0" />
+
+                                        <ui:TextBox Width="96"
+                                                    Text="{Binding ScreenHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    HorizontalContentAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="高度" />
+                                    </StackPanel>
+
+                                    <ui:ToggleSwitch Grid.Column="2"
+                                                     IsChecked="{Binding UseCustomResolution, Mode=TwoWay}"
+                                                     VerticalAlignment="Center"
+                                                     HorizontalAlignment="Right"
+                                                     AutomationProperties.Name="自定义分辨率" />
+                                </Grid>
                             </StackPanel>
                         </Border>
-                    </Grid>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="视觉补丁">

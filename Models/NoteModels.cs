@@ -75,8 +75,7 @@ public sealed record NoteSnapshot(
     string? ScratchCard,
     string? VideoStore,
     NoteProgress DailyActivity,
-    NoteProgress BountyCommission,
-    bool IsMock = false);
+    NoteProgress BountyCommission);
 
 public sealed record NoteEnergyState(int? Current, int? Limit, int? RemainingSeconds);
 

@@ -2,6 +2,13 @@
 
 面向《绝区零》的开源、独立 Windows 桌面工具项目，名称取自游戏角色爱丽丝。项目采用 MIT 许可证。
 
+## 首次使用
+
+1. 在「设置」检测或选择游戏主程序，保存后在「游戏启动」确认服务器。官服和 B 服支持同目录切换，国际服需要独立安装。
+2. 在「账号管理」登录米游社或 HoYoLAB 并绑定角色。登录后可分别刷新「实时便笺」与「我的代理人」。若遇到 `10041`，请查看[战绩验证与调频异常](#战绩验证与调频异常)。
+3. 国服用户可在「调频记录」选择角色并点击「同步米游社逐抽」。长期统计仅供查看，逐抽记录才会合并进本地档案。更换电脑时请分别导出 [UIGF 调频记录](#uigf-v4-交换格式)和[设置与账号](#设置与账号迁移)。
+4. 使用[反馈中心](#反馈中心)提交问题前，请移除截图或日志中的 Cookie、调频链接、UID 等个人信息。
+
 ## 构建和运行
 
 在 Windows 上安装 .NET 8 SDK，然后在项目根目录执行以下命令。
@@ -19,7 +26,7 @@ dotnet run --no-build
 
 ## 首页和外观
 
-新版界面已接入正式项目。首页卡片读取已有的启动配置、游戏运行状态、本地账号档案、调频档案和本次运行的便笺数据。「我的代理人」从官方战绩读取。成就、仓库、养成、挑战、三类图鉴和反馈继续使用本地样例。通行证和插件已从侧栏及搜索隐藏，保留原页面代码和未注册的第三方插件市场接口。内置组件不计入插件。侧栏使用《绝区零》图标，账号管理与设置使用通用图标。标题栏可切换主题并搜索入口。
+新版界面已接入正式项目。首页卡片读取已有的启动配置、游戏运行状态、本地账号档案、调频档案和本次运行的便笺数据。「我的代理人」从官方战绩读取。成就、仓库、养成和周期挑战暂时显示空状态。滚动条默认隐藏，鼠标移到条上或拖动时显示，高对比度模式保留可见滚动条。通行证和插件已从侧栏及搜索隐藏，保留原页面代码和未注册的第三方插件市场接口。内置组件不计入插件。侧栏使用《绝区零》图标，账号管理与设置使用通用图标。标题栏可切换主题并搜索入口。
 
 主要样式见 `Themes/Shell.xaml` 和 `Themes/Toolkit.xaml`。公告使用国服官方快照，角色、音擎及道具图标随应用离线加载。爱丽丝头像和横幅的生成记录，以及公告封面、游戏图标的来源分别见素材说明。 [主题素材](Assets/README.md) · [游戏素材来源](Assets/GameMedia/README.md)
 
@@ -29,17 +36,21 @@ dotnet run --no-build
 
 ## 启动与补丁
 
-- 「纯净官方启动」直接运行所选的 `ZenlessZoneZero.exe`。「XXMI 静默注入启动」调用用户安装的 XXMI Launcher，并使用 XXMI 的 ZZMI 设置中的游戏路径。通过 XXMI 转发游戏参数需要 Launcher v2.4.6 或更新版本，并在 ZZMI 启动设置中选择 Direct。 [XXMI 启动文档](https://github.com/SpectrumQT/XXMI-Launcher/wiki/More-Start-Options) · [v2.4.6 发布记录](https://github.com/SpectrumQT/XXMI-Launcher/releases/tag/v2.4.6)
-- 在「设置」选择游戏主程序或使用自动检测。视觉补丁页保留组件状态和补丁开关。自动检测沿用有效的已保存路径，并支持随包的 `Tools/XXMI/Resources/Bin/XXMI Launcher.exe`，其默认 Mods 位于 `Tools/XXMI/ZZMI/Mods`。正式分发便携版时应随所选版本提供对应许可证和源码信息。当前构建使用已检测到的组件。 [XXMI 便携版与 GPLv3 许可](https://github.com/SpectrumQT/XXMI-Launcher)
+- 「纯净官方启动」直接运行所选的 `ZenlessZoneZero.exe`。「启用视觉补丁」调用用户安装的 XXMI Launcher，并使用 XXMI 的 ZZMI 设置中的游戏路径。通过 XXMI 转发游戏参数需要 Launcher v2.4.6 或更新版本，并在 ZZMI 启动设置中选择 Direct。 [XXMI 启动文档](https://github.com/SpectrumQT/XXMI-Launcher/wiki/More-Start-Options) · [v2.4.6 发布记录](https://github.com/SpectrumQT/XXMI-Launcher/releases/tag/v2.4.6)
+- 在「设置」选择游戏主程序或使用自动检测。视觉补丁页保留组件状态和补丁开关。自动检测沿用有效的已保存路径，并支持随包的 `Tools/XXMI/Resources/Bin/XXMI Launcher.exe`，其默认 Mods 位于 `Tools/XXMI/ZZMI/Mods`。正式分发便携版时应随所选版本提供对应许可证和源码信息。源码仓库不包含 XXMI 可执行文件。 [XXMI 便携版与 GPLv3 许可](https://github.com/SpectrumQT/XXMI-Launcher)
 - 列表每行对应一个 INI 文件，显示所属模组和相对路径。开关只修改文件名。若所在目录以 `DISABLED` 开头，该目录下的开关为只读。游戏运行期间变更后，请回到游戏按 ZZMI 默认键位 `F10` 重载。 [ZZMI 默认配置](https://github.com/leotorrez/ZZMI-Package/blob/main/ZZMI/d3dx.ini)
 
 ### 国服官服与 B 服切换
 
-1. 在「设置」选择已安装的国服游戏主程序。退出游戏和它的启动器后，打开「游戏启动」并选择官服或 B 服。「仅切换渠道」应用目标渠道。「启动游戏」在纯净启动模式下先应用目标渠道，再打开同目录的游戏。各渠道使用各自的登录入口。
+1. 在「设置」选择已安装的国服游戏主程序。退出游戏和它的启动器后，打开「游戏启动」并选择官服或 B 服。「切换」应用目标渠道。「启动游戏」在纯净启动模式下先应用目标渠道，再打开同目录的游戏。各渠道使用各自的登录入口。
 2. 工具读取米哈游启动器的官服、B 服正式版本及主程序校验值，仅在两渠道版本和主程序一致时处理。B 服登录 SDK 从官方地址获取，校验下载包和逐文件清单后，只应用其中的渠道文件及 `config.ini` 的渠道字段。 [Starward 启动器接口实现](https://github.com/Scighost/Starward/blob/main/src/Starward.Core/HoYoPlay/HoYoPlayClient.cs#L174)
 3. 本地备份和未完成事务保存在 `%LocalAppData%\ZZZToolkit\ChannelSwitch`。写入失败时自动回滚。断电或进程中断后，保持游戏关闭，并点击「恢复中断切换」。检测到外部修改时会保留备份并提示原因。
 
-使用 XXMI 时，可先「仅切换」，然后选择「按当前渠道启动」，让 XXMI 使用已切换的同一个目录。官方启动器更新或修复后，可用「刷新渠道」重新读取当前安装状态。
+使用 XXMI 时，可先「切换」，然后选择「按当前渠道启动」，让 XXMI 使用已切换的同一个目录。官方启动器更新或修复后，可用「刷新渠道」重新读取当前安装状态。
+
+## 反馈中心
+
+反馈中心从 [GitHub Issues](https://github.com/YuzuBubble/AliceToolkit/issues) 读取最近更新的 50 个条目并过滤拉取请求。可手动刷新，点击「新建反馈」或「查看与回复」在浏览器中完成操作。无需在工具箱保存 GitHub 令牌。接口参考 [GitHub REST API](https://docs.github.com/en/rest/issues/issues#list-repository-issues)。
 
 ## 调频记录
 
@@ -68,14 +79,19 @@ dotnet run --no-build
 
 在「账号管理」绑定米游社或 HoYoLAB，打开「我的代理人」，选择 UID 并点「同步战绩」。通过官方活动接口 `avatar/basic` 加载当前账号已拥有的代理人，支持属性、稀有度、特性、阵营和关键词筛选。角色信息在内存中显示，切换账号后清空。图片优先从本地素材按名称和 ID 匹配，缺图时使用占位图标。参考 MIT 项目 genshin.py 的[请求路径](https://github.com/seriaati/genshin.py/blob/e5b25630a75e0125413ffe528020f1c0d1feb338/genshin/client/components/chronicle/zzz.py#L195)及[角色字段](https://github.com/seriaati/genshin.py/blob/e5b25630a75e0125413ffe528020f1c0d1feb338/genshin/models/zzz/character.py#L56)。
 
-「数据」内的代理人、音擎和敌人图鉴共享自适应目录及详情，支持多关键词过滤、重置和窄屏上下布局。图鉴样例独立于已拥有的代理人。
+「数据」内的代理人、音擎和敌人图鉴共享自适应目录及详情，支持多关键词过滤、重置和窄屏上下布局。图鉴按素材清单加载真实图标和名称，合并同图别名，不显示推算属性或技能。
+
+## 战绩验证与调频异常
+
+- 遇到 `10041`，在「账号管理」选择对应角色，打开「官方战绩验证」。独立隐私窗口可能需要再次登录，可点「站点登录」，再点「打开官方战绩验证」。按官方提示完成后，读取角色并绑定同一角色，回到原页手动刷新。没有验证提示时可参考 [Starward 常见问题](https://starward.scighost.com/zh/docs/faq)，新设备可能需要等待 2～3 天。工具箱不会自动反复请求。
+- 调频接口返回 `-1` 时请确认链接时间，重新打开游戏内调频历史后同步。链接时间来自网址中的 timestamp，不能单独证明是否已过期。缓存接口超时或旧链接不可用时，国服可选择对应角色点「同步米游社逐抽」。工具箱不会自动切换账号或数据源。
 
 ## 实时便笺
 
 1. 在「账号管理」绑定米游社或 HoYoLAB 角色，再在便笺页的角色下拉框选择。便笺会在打开页面时读取最新绑定和默认角色。
 2. 默认活动接口无需填写 Salt 或 Client Type。已有自定义参数可在「高级选项」选中区服，点「恢复自动参数」。App 版本留空时使用 [Starward 参考快照](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward.Core/GameRecord/GameRecordClientBase.cs#L33) 的国服 2.119.2 或国际服 4.24.0，可自行覆盖。上游可能变更。DS2 对最终查询串计算 `MD5(salt=…&t=…&r=…&b=&q=…)`，界面还支持简单 DS 或按接口需要选择不发送 DS。
 3. 点击「刷新便笺」获取电量、刮刮卡、录像店、活跃度和周赏金。原始 `retcode`、`message` 和 HTTP 状态显示在同一页。遇到人机验证时打开「账号管理」中的官方站点，按网页提示完成，再返回手动刷新。
-4. 本地计时器每秒根据已读取的便笺推算电量，切换页面后仍会计时。启动工具箱后先刷新或加载数据，才能收到阈值提醒。游戏内消耗电量后再刷新可校正读数。 [电量恢复规则](https://www.icy-veins.com/zenless-zone-zero/battery-charge)
+4. 本地计时器每秒根据已读取的便笺推算电量，切换页面后仍会计时。启动工具箱后先刷新，才能收到阈值提醒。游戏内消耗电量后再刷新可校正读数。 [电量恢复规则](https://www.icy-veins.com/zenless-zone-zero/battery-charge)
 
 两区服的活动便笺接口提供了可识别的便笺响应，因此用作默认地址。高级参数也能切换到 App 便笺接口。
 
@@ -84,7 +100,6 @@ dotnet run --no-build
 | 米游社 | `https://api-takumi-record.mihoyo.com/event/game_record_zzz/api/zzz/note` | `https://api-takumi.mihoyo.com/game_record/app/zzz/api/note` |
 | HoYoLAB | `https://sg-act-public-api.hoyolab.com/event/game_record_zzz/api/zzz/note` | `https://bbs-api-os.hoyolab.com/game_record/app/zzz/api/note` |
 
-验收 Mock 时，启用提醒并应用 `220` 阈值，再点击「加载样例便笺」。示例电量从 `219 / 240` 开始，约 5 秒后跨过阈值并弹出一次提醒。Mock 使用与实时便笺同一套倒计时和提醒逻辑。
 
 ## 米游社与 HoYoLAB 账号
 
@@ -96,7 +111,7 @@ dotnet run --no-build
 
 ## 切换国服与国际服
 
-在「游戏启动」选择另一套已安装的官方客户端，关掉游戏，点「切换国服 / 国际服」。工具检查两个目录的配置和待恢复状态，交换并保存路径，恢复纯净启动和当前渠道。再点一次可切回。国际服需在 `config.ini` 的 General 节明确标有 `game_biz=nap_global`。参考 [Starward GameBiz](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward.Core/GameBiz.cs)。未识别时会阻止切换，请勿手改配置。国际服不参与国服 SDK 切换。此功能不下载客户端，也不转换账号或进度。
+在「游戏启动 → 客户端管理」选择另一套已安装的官方客户端，关掉游戏，从「切换服务器」下拉框选择目标并点「切换」，也可用「启动游戏」执行切换后启动。工具检查两个目录的配置和待恢复状态，交换并保存路径，恢复纯净启动和当前渠道。切回时选择对应的国服渠道。国际服需在 `config.ini` 的 General 节明确标有 `game_biz=nap_global`。参考 [Starward GameBiz](https://github.com/Scighost/Starward/blob/ae5fcf9759289d86950ec486cf0daeb9a73616cc/src/Starward.Core/GameBiz.cs)。未识别时会阻止切换，请勿手改配置。国际服不参与国服 SDK 切换。此功能不下载客户端，也不转换账号或进度。
 
 ## 设置与账号迁移
 

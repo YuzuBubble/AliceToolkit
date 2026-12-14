@@ -1,3 +1,4 @@
+using AliceToolkit.Helpers;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -144,20 +145,6 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand]
-    private void LoadMock()
-    {
-        if (Busy)
-        {
-            return;
-        }
-
-        ApiDetails = "";
-        Status = "已加载 Mock。默认阈值为 220，示例电量将在约 5 秒后从 219 恢复到 220。";
-        reminderShown = false;
-        DisplaySnapshot(NoteEnergyClock.Mock(clock.GetUtcNow()));
-    }
-
     [RelayCommand(IncludeCancelCommand = true)]
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
@@ -181,10 +168,6 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
             if (result.IsSuccess)
             {
                 Status = $"已刷新 UID {account.Uid} 的便笺。";
-                if (snapshot?.IsMock == true)
-                {
-                    reminderShown = false;
-                }
                 DisplaySnapshot(result.Snapshot);
             }
             else
@@ -271,7 +254,6 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         snapshot = value;
         DataSource = value switch
         {
-            { IsMock: true } => "Mock 测试数据",
             { } => "依据最近一次实时便笺推算",
             null => "等待刷新"
         };
@@ -320,7 +302,7 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
         if (!reminderShown)
         {
             reminderShown = true;
-            notifier.ShowThresholdReached(energy, appliedReminder.Threshold, value.IsMock);
+            notifier.ShowThresholdReached(energy, appliedReminder.Threshold);
         }
     }
 
@@ -340,7 +322,8 @@ public sealed partial class NoteViewModel : ObservableObject, IDisposable
 
     private static string FailureHint(NoteApiResult result) => result.Retcode switch
     {
-        1034 or -3101 => "服务器要求人工验证。请在「账号管理」打开对应官方站点，按页面提示完成验证，再刷新便笺。",
+        10041 => CommunityAccess.NewDevice,
+        1034 or -3101 => CommunityAccess.Verify,
         10001 or -100 or -101 => "登录状态无效或过期，请在「账号管理」重新登录对应站点。",
         -345 => "请求被拒绝。请检查区服和高级接口参数，并留意官方页面的验证提示。",
         null when result.HttpStatus == 404 => "未找到便笺接口。请在高级参数中选择另一条已知接口并保存，再手动刷新。",

@@ -177,7 +177,6 @@
                             <StackPanel Margin="0,18,0,0">
                                 <ContentControl x:Name="AchMedalIcon" />
                                 <TextBlock Text="成就管理" FontSize="15" FontWeight="SemiBold" Margin="0,8,0,4" />
-                                <TextBlock Text="样例预览" Style="{StaticResource CaptionText}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>

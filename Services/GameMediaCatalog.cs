@@ -15,7 +15,7 @@ internal static class GameMediaCatalog
         Manifest.Value.Icons.ToDictionary(asset => Normalize(asset.Name), StringComparer.OrdinalIgnoreCase));
     private static readonly Dictionary<string, BitmapSource?> Images = new(StringComparer.Ordinal);
 
-    public static string CapturedOn => Manifest.Value.CapturedOn;
+    public static IReadOnlyList<GameIconAsset> Catalog => Manifest.Value.Icons;
 
     public static IReadOnlyList<OfficialAnnouncementAsset> Announcements => Manifest.Value.Announcements;
 

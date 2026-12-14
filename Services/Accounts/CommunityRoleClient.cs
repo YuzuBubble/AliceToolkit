@@ -1,3 +1,4 @@
+using AliceToolkit.Helpers;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -87,7 +88,8 @@ public sealed class CommunityRoleRequestException(HttpStatusCode status, int? re
     $"角色接口返回 HTTP {(int)status}" + (retcode is { } code ? $"，retcode {code}。" : "。") +
     (retcode switch
     {
-        1034 or -3101 => "请在官方页面按提示完成人工验证，再点击读取角色。",
+        10041 => CommunityAccess.NewDevice,
+        1034 or -3101 => CommunityAccess.Verify,
         -345 => "读取角色被拒绝，请核对登录状态并留意官方页面的验证提示。",
         -100 or -101 or 10001 => "请先在上方官方页面完成登录，再读取角色。",
         _ when status == HttpStatusCode.TooManyRequests => "请求过于频繁，请稍后手动重试。",

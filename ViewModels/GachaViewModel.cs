@@ -100,9 +100,23 @@ public sealed partial class GachaViewModel(
                 url = await cache.ReadLatestLinkAsync(configs.Load().GameExecutablePath, token);
             }
 
-            Status = "正在请求调频记录…";
-            var account = await api.FetchAsync(url, ReportPullProgress(), token);
-            await MergePulledAccountAsync(account, token);
+            var link = GachaLogLink.Parse(url);
+            var source = pastedUrl is null ? "游戏缓存" : "手动链接";
+            Status = $"正在读取{source}…{link.TimeHint}";
+            try
+            {
+                var account = await api.FetchAsync(url, ReportPullProgress(), token);
+                await MergePulledAccountAsync(account, token);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                Status = $"{source} · {link.TimeHint}调频请求超时。请稍后再试，国服可改用「同步米游社逐抽」。";
+            }
+            catch (Exception error) when (error is GachaApiException or HttpRequestException)
+            {
+                Status = $"{source} · {link.TimeHint}{DescribeError(error)}";
+                if (error is HttpRequestException) Status += "国服可改用「同步米游社逐抽」。";
+            }
         }, cancellationToken);
 
     [RelayCommand]

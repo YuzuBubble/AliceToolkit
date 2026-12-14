@@ -20,8 +20,19 @@ internal sealed class GachaLogLink
 
     public string? Region => parameters.GetValueOrDefault("region");
     public string? Language => parameters.GetValueOrDefault("lang");
-    public long Timestamp => long.TryParse(parameters.GetValueOrDefault("timestamp"), NumberStyles.None,
-        CultureInfo.InvariantCulture, out var number) ? number : 0;
+    public long Timestamp
+    {
+        get
+        {
+            if (!long.TryParse(parameters.GetValueOrDefault("timestamp"), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var value)) return 0;
+            if (value >= 1_000_000_000_000) value /= 1000;
+            return value is > 0 and <= 253402300799 ? value : 0;
+        }
+    }
+
+    public string TimeHint => Timestamp == 0 ? "" :
+        $"链接时间 {DateTimeOffset.FromUnixTimeSeconds(Timestamp).ToLocalTime():yyyy-MM-dd HH:mm}。";
 
     public static GachaLogLink Parse(string url) => TryParse(url)
         ?? throw new InvalidDataException("请粘贴含 authkey 的《绝区零》调频记录 HTTPS 链接。");
@@ -50,7 +61,7 @@ internal sealed class GachaLogLink
             return null;
         }
 
-        foreach (var pageArgument in new[] { "gacha_type", "real_gacha_type", "page", "size", "end_id" })
+        foreach (var pageArgument in new[] { "real_gacha_type", "page", "size", "end_id" })
         {
             parameters.Remove(pageArgument);
         }

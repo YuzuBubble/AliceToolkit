@@ -344,8 +344,7 @@ internal static class Kit
             empty.SetResourceReference(Border.BackgroundProperty, "InsetBrush");
             return H(empty, Muted("空位").M(6, 0, 10, 0));
         }
-        var a = AliceToolkit.Services.Samples.SampleStore.FindAgent(name);
-        return H(Avatar(name, a?.Attribute ?? "", size), Text(name, 12).M(6, 0, 10, 0));
+        return H(Avatar(name, "", size), Text(name, 12).M(6, 0, 10, 0));
     }
 
     public static ProgressBar Bar(double value, double height = 4, Color? color = null)

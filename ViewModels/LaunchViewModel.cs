@@ -228,37 +228,36 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void SwapClient()
+    private async Task<AppConfig> PrepareServerAsync(AppConfig snapshot)
     {
-        try
+        var target = snapshot.Launch.TargetChannel;
+        var active = channels.Inspect(snapshot.GameExecutablePath);
+        if (active.NeedsRecovery)
+            throw new InvalidOperationException("请先恢复中断的切换。");
+        if (target == GameChannel.Current) return snapshot;
+        if (active.Channel is null) throw new InvalidOperationException(active.Detail);
+        if (active.Channel == target) return snapshot;
+        if (launcher.IsGameRunning()) throw new InvalidOperationException("请先退出游戏。");
+
+        var overseas = target == GameChannel.International;
+        if (overseas != (active.Channel == GameChannel.International))
         {
-            if (WorkingWithChannel || launcher.IsGameRunning())
-                throw new InvalidOperationException("请先退出游戏并等待渠道操作完成。");
-            var snapshot = Snapshot();
-            var current = channels.Inspect(snapshot.GameExecutablePath);
-            var next = channels.Inspect(snapshot.AlternateGamePath);
-            if (current.NeedsRecovery || next.NeedsRecovery)
-                throw new InvalidOperationException("请先恢复未完成的渠道切换。");
-            if (current.Channel is null || next.Channel is null)
-                throw new InvalidOperationException(current.Channel is null ? current.Detail : next.Detail);
-            if ((current.Channel == GameChannel.International) == (next.Channel == GameChannel.International))
-                throw new InvalidOperationException("请选择一套国服和一套国际服安装目录。");
-            var swapped = snapshot with
+            var other = channels.Inspect(snapshot.AlternateGamePath);
+            if (other.NeedsRecovery) throw new InvalidOperationException("另一套客户端存在未完成的切换，请先恢复。");
+            if (other.Channel is null || (other.Channel == GameChannel.International) != overseas)
+                throw new InvalidOperationException("请展开「客户端管理」后选择另一套已安装的" + (overseas ? "国际服" : "国服") + "客户端。");
+            snapshot = snapshot with
             {
                 GameExecutablePath = snapshot.AlternateGamePath,
                 AlternateGamePath = snapshot.GameExecutablePath,
-                Launch = snapshot.Launch with { Mode = GameLaunchMode.Official, TargetChannel = GameChannel.Current }
+                Launch = snapshot.Launch with { Mode = GameLaunchMode.Official }
             };
-            launcher.BuildCommand(swapped);
-            Persist(swapped);
-            ApplySavedSettings(swapped);
-            LaunchStatus = $"已切换至{GameChannelStatus.DisplayName(next.Channel.Value)}，使用纯净启动。";
+            active = other;
         }
-        catch (Exception error) when (IsOperationError(error))
-        {
-            LaunchStatus = DescribeError(error);
-        }
+
+        if (!overseas && active.Channel != target)
+            await SwitchForLaunchAsync(snapshot.GameExecutablePath, target);
+        return snapshot;
     }
 
     private bool CanStartGame() => !WorkingWithChannel;
@@ -269,24 +268,15 @@ public sealed partial class LaunchViewModel : ObservableObject
         var snapshot = Snapshot();
         try
         {
-            var command = launcher.BuildCommand(snapshot);
             var target = snapshot.Launch.TargetChannel;
-            if (channels.Inspect(snapshot.GameExecutablePath).Channel == GameChannel.International &&
-                (snapshot.Launch.Mode != GameLaunchMode.Official || target != GameChannel.Current))
-                throw new InvalidOperationException("国际服独立客户端请使用纯净启动和当前渠道。");
-            if (snapshot.Launch.Mode == GameLaunchMode.Xxmi && target != GameChannel.Current)
-            {
-                throw new InvalidOperationException("XXMI 按自己的游戏路径启动。请先「仅切换」，再把渠道设为「按当前渠道启动」。");
-            }
-            if (target != GameChannel.Current)
-            {
-                await SwitchForLaunchAsync(snapshot.GameExecutablePath, target);
-            }
-            else if (channels.Inspect(snapshot.GameExecutablePath).NeedsRecovery)
-            {
-                throw new InvalidOperationException("请先恢复未完成的渠道切换。");
-            }
-            Persist(snapshot);
+            if (snapshot.Launch.Mode == GameLaunchMode.Xxmi &&
+                (target != GameChannel.Current || channels.Inspect(snapshot.GameExecutablePath).Channel == GameChannel.International))
+                throw new InvalidOperationException("请先关闭视觉补丁再切换服务器。补丁模式仅支持国服当前渠道。");
+            var command = launcher.BuildCommand(snapshot);
+            var prepared = await PrepareServerAsync(snapshot);
+            if (prepared != snapshot) command = launcher.BuildCommand(prepared);
+            Persist(prepared);
+            if (prepared != snapshot) ApplySavedSettings(prepared);
             using var process = launcher.Start(command);
             LaunchStatus = $"已启动进程，PID {process.Id}。";
             if (snapshot.Launch.Mode == GameLaunchMode.Xxmi)
@@ -302,18 +292,25 @@ public sealed partial class LaunchViewModel : ObservableObject
     }
 
     private bool CanSwitchChannel() => !WorkingWithChannel && !ChannelStatus.NeedsRecovery &&
-        ChannelStatus.Channel is { } current && current != GameChannel.International && TargetChannel != GameChannel.Current && current != TargetChannel;
+        ChannelStatus.Channel is { } current && TargetChannel != GameChannel.Current && current != TargetChannel;
 
     [RelayCommand(CanExecute = nameof(CanSwitchChannel))]
     private async Task SwitchChannelAsync()
     {
         try
         {
-            await SwitchForLaunchAsync(GameExecutablePath.Trim(), TargetChannel);
+            var snapshot = Snapshot();
+            launcher.BuildCommand(snapshot);
+            var prepared = await PrepareServerAsync(snapshot);
+            var switched = prepared with { Launch = prepared.Launch with { TargetChannel = GameChannel.Current } };
+            Persist(switched);
+            ApplySavedSettings(switched);
+            ChannelOperation = $"已切换至{GameChannelStatus.DisplayName(snapshot.Launch.TargetChannel)}。";
+            LaunchStatus = "";
         }
         catch (Exception error) when (IsOperationError(error))
         {
-            // SwitchForLaunchAsync 已把异常写入渠道状态。
+            ChannelOperation = DescribeError(error);
         }
     }
 

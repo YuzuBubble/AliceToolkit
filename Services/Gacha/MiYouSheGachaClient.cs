@@ -390,7 +390,8 @@ public sealed class MiYouSheGachaException(int retcode, int httpStatus) : Except
     $"米游社调频接口返回 retcode {retcode}（HTTP {httpStatus}）。" + (retcode switch
     {
         -100 or -101 or 10001 => "请在「账号管理」重新登录米游社。",
-        1034 or -3101 => "请在「账号管理」打开米游社官方页面完成人工验证，再重新同步。",
+        10041 => CommunityAccess.NewDevice,
+        1034 or -3101 => CommunityAccess.Verify,
         _ => "请检查国服角色、Cookie 与接口参数后重试。"
     }))
 {

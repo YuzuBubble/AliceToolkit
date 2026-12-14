@@ -14,6 +14,7 @@
         </Grid.RowDefinitions>
         <ui:TitleBar Height="40" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
         <DockPanel Grid.Row="1" Margin="16,4,16,10">
+            <ui:Button x:Name="HomeButton" DockPanel.Dock="Right" Content="站点登录" Click="OpenHome" IsEnabled="False" Margin="8,0,0,0"/>
             <ui:Button x:Name="VerificationButton" DockPanel.Dock="Right" Content="打开官方战绩验证"
                        Click="OpenVerification" IsEnabled="False" Margin="12,0,0,0" />
             <StackPanel>

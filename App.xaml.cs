@@ -22,6 +22,7 @@ public partial class App : Application
 
     public App()
     {
+        ScrollBarBehavior.Install();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;

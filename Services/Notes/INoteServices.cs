@@ -26,5 +26,5 @@ public interface INoteApiClient
 
 public interface INoteNotifier
 {
-    void ShowThresholdReached(NoteEnergyState energy, int threshold, bool isMock);
+    void ShowThresholdReached(NoteEnergyState energy, int threshold);
 }

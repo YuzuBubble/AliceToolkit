@@ -27,6 +27,7 @@
                     <WrapPanel Margin="0,12,0,0" IsEnabled="{Binding HasSelection}">
                         <ui:Button Content="设为默认角色" Icon="{ui:SymbolIcon CheckmarkCircle24}" Appearance="Primary"
                                    Command="{Binding UseSelectedAccountCommand}" Margin="0,0,8,6" />
+                        <ui:Button Content="官方战绩验证" Click="VerifyRole" Margin="0,0,8,6" />
                         <ui:Button Content="移除绑定" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger"
                                    Click="RemoveAccount" Margin="0,0,0,6" />
                     </WrapPanel>

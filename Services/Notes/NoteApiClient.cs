@@ -107,7 +107,18 @@ public sealed class NoteApiClient : INoteApiClient, IDisposable
         var root = document.RootElement;
         var code = ReadInt(root, "retcode");
         if (!response.IsSuccessStatusCode || code != 0)
-            throw new InvalidOperationException($"HTTP {(int)response.StatusCode} · retcode {code?.ToString() ?? "缺失"} · {ReadText(root, "message")}。请核对绑定或在官方页面完成验证。");
+        {
+            var hint = code switch
+            {
+                10041 => CommunityAccess.NewDevice,
+                1034 or -3101 => CommunityAccess.Verify,
+                -100 or -101 or 10001 => "请在账号管理重新登录对应站点。",
+                _ => "请核对角色绑定和战绩权限。"
+            };
+            var message = ReadText(root, "message");
+            var detail = string.IsNullOrWhiteSpace(message) ? "" : $" · {message}";
+            throw new InvalidOperationException($"HTTP {(int)response.StatusCode} · retcode {code?.ToString() ?? "缺失"}{detail}。{hint}");
+        }
         var data = Property(root, "data");
         if (Property(data, "uid") is { ValueKind: JsonValueKind.Number or JsonValueKind.String } uid && uid.ToString() != account.Uid)
             throw new InvalidOperationException("战绩 UID 与当前角色不一致。");

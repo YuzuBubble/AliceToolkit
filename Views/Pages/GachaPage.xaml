@@ -83,7 +83,7 @@
                         <ui:Button Content="取消同步" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelSyncCommand}" Margin="0,0,6,6"
                                    Visibility="{Binding Syncing, Converter={StaticResource ShowWhenTrue}}" />
                     </WrapPanel>
-                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusCopy}" Margin="0,2,0,8"
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Style="{StaticResource StatusCopy}" Margin="0,2,0,8"
                                AutomationProperties.LiveSetting="Polite" />
                     <WrapPanel>
                         <ComboBox ItemsSource="{Binding MiYouSheAccounts}" SelectedItem="{Binding SelectedMiYouSheAccount}"

@@ -9,12 +9,24 @@ using AliceToolkit.Models;
 
 namespace AliceToolkit.Services.Gacha;
 
-public sealed class GachaApiException(int retcode) : Exception(
-    retcode is -101 or -100
-        ? $"调频链接已过期或无效（retcode {retcode}）。请在游戏内重新打开一次调频历史页面，再同步或粘贴新链接。"
-        : $"调频记录接口返回错误（retcode {retcode}）。请在游戏内重新打开一次调频历史页面后重试。")
+public sealed class GachaApiException(int retcode, string? message = null) : Exception(
+    $"调频接口返回 retcode {retcode}。" + SafeMessage(message) + (retcode switch
+    {
+        -1 => "链接可能已失效。请在游戏内重新打开调频历史，或选择对应国服角色后点击「同步米游社逐抽」。",
+        -101 or -100 => "链接已过期或无效，请重新打开游戏内调频历史后再同步。",
+        _ => "请核对链接后重试。"
+    }))
 {
     public int Retcode { get; } = retcode;
+
+    private static string SafeMessage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message) || message.Length > 120 ||
+            message.Contains("authkey", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("http", StringComparison.OrdinalIgnoreCase) ||
+            message.IndexOfAny(['=', '&', '%', '/', '+']) >= 0 || message.Any(char.IsControl)) return "";
+        return $"接口消息「{message}」。";
+    }
 }
 
 public sealed class GachaApiClient : IGachaApiClient, IDisposable
@@ -200,7 +212,7 @@ public sealed class GachaApiClient : IGachaApiClient, IDisposable
         }
         if (retcode != 0)
         {
-            throw new GachaApiException(retcode);
+            throw new GachaApiException(retcode, ReadText(root, "message"));
         }
     }
 

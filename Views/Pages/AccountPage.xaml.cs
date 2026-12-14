@@ -31,6 +31,14 @@ public partial class AccountPage : Page
         }
     }
 
+    private void VerifyRole(object sender, RoutedEventArgs e)
+    {
+        if (viewModel.SelectedAccount is not { } account || Window.GetWindow(this) is not { } owner) return;
+        ManualCookie.Clear();
+        new CommunitySignInWindow(account.Region, roles, viewModel, verify: true) { Owner = owner }.ShowDialog();
+        viewModel.RefreshAccounts();
+    }
+
     private void SaveManualBinding(object sender, RoutedEventArgs e)
     {
         if (viewModel.BindHoYoLabManually(ManualCookie.Password))

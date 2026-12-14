@@ -75,7 +75,7 @@ public partial class DashboardPage : Page
 
     private void LaunchChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(LaunchViewModel.ChannelStatus) or nameof(LaunchViewModel.Mode)) RenderLaunch();
+        if (e.PropertyName is nameof(LaunchViewModel.ChannelStatus) or nameof(LaunchViewModel.Mode) or nameof(LaunchViewModel.TargetChannel)) RenderLaunch();
     }
 
     private void DashboardChanged(object? sender, PropertyChangedEventArgs e)
@@ -90,9 +90,7 @@ public partial class DashboardPage : Page
         var hour = now.Hour;
         var greet = hour < 6 ? "夜深了" : hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
         GreetingText.Text = $"{greet}，绳匠";
-        DateText.Text = string.IsNullOrEmpty(GameMediaCatalog.CapturedOn)
-            ? $"{now:M月d日} {WeekNames[(int)now.DayOfWeek]}"
-            : $"{now:M月d日} {WeekNames[(int)now.DayOfWeek]} · 公告快照 {GameMediaCatalog.CapturedOn}";
+        DateText.Text = $"{now:M月d日} {WeekNames[(int)now.DayOfWeek]}";
     }
 
     private async void RefreshAll_Click(object sender, RoutedEventArgs e)
@@ -122,7 +120,8 @@ public partial class DashboardPage : Page
     private void RenderLaunch()
     {
         var launch = _viewModel.Launch;
-        var channel = launch.ChannelStatus.Channel is { } detected ? GameChannelStatus.DisplayName(detected) : "待识别渠道";
+        var selected = launch.TargetChannel == GameChannel.Current ? launch.ChannelStatus.Channel : launch.TargetChannel;
+        var channel = selected is { } detected ? GameChannelStatus.DisplayName(detected) : "待识别渠道";
         LaunchServerText.Text = $"{channel} · {(launch.Mode == GameLaunchMode.Official ? "纯净启动" : "视觉补丁")}";
         LaunchStateText.Text = _viewModel.GameStatus;
         if (_viewModel.GameRunning) LaunchDot.SetResourceReference(Shape.FillProperty, "SuccessBrush");
@@ -373,7 +372,7 @@ public partial class DashboardPage : Page
     private static List<Announcement> BuildAnnouncements(bool activity)
     {
         var now = DateTimeOffset.Now;
-        return GameMediaCatalog.Announcements.Where(entry => entry.IsActivity == activity).Select(entry =>
+        return GameMediaCatalog.Announcements.Where(entry => entry.IsActivity == activity && entry.EndsAt > now).Select(entry =>
         {
             Brush cover = Brushes.SlateGray;
             if (GameMediaCatalog.Bitmap(entry.File) is { } image)
@@ -397,7 +396,7 @@ public partial class DashboardPage : Page
                 StartsAt = entry.StartsAt,
                 EndsAt = entry.EndsAt,
                 Title = entry.Title,
-                Body = $"绝区零国服官方公告 · 本地快照 {GameMediaCatalog.CapturedOn}\n时间以北京时间为准。打开国服公告可查看详情。\n\n© miHoYo",
+                Body = "绝区零国服官方公告\n时间以北京时间为准。打开国服公告可查看详情。\n\n© miHoYo",
                 Cover = cover,
                 TimeText = activity
                     ? $"{entry.StartsAt:MM/dd HH:mm} – {entry.EndsAt:MM/dd HH:mm}"
